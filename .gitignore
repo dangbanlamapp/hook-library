@@ -1,10 +1,10 @@
-# Design files stay local
+# Design files and the old static homepage stay local
 /design/
+/homepage/
 
 # Tool caches and downloads (skills are listed in skills-lock.json)
 /.claude/skills/
 /.claude/settings.local.json
-/homepage/.taste-skill/
 /.playwright-mcp/
 
 # Starter history of web/ from Create Next App, from before this repo existed
