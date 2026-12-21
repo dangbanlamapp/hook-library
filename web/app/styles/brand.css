@@ -1,0 +1,13 @@
+/* Brand palette from the art direction "Lights Down + Rec Dot": white sheet, black masthead, pure greys.
+   Spline Sans Mono for the times, display weight 400, inverse muted = Lamp #D0D0D0, inverse surface = Booth #1C1C1C.
+   The font families come from next/font (see app/layout.tsx). */
+:root {
+  --p-bg: #ffffff; --p-surface: #f2f2f2; --p-ink: #0a0a0a; --p-muted: #6b6b6b; --p-accent: #0a0a0a; --p-accent-ink: #ffffff;
+  --p-action: #0a0a0a; --p-action-ink: #ffffff;
+  --p-inv-bg: #0a0a0a; --p-inv-surface: #1c1c1c; --p-inv-ink: #ffffff; --p-inv-muted: #d0d0d0; --p-inv-accent: #ffffff;
+  --p-inv-accent-ink: #0a0a0a; --p-inv-action: #ffffff; --p-inv-action-ink: #0a0a0a;
+  --font-display: var(--font-host-grotesk), "Host Grotesk", system-ui, sans-serif;
+  --font-text: var(--font-host-grotesk), "Host Grotesk", system-ui, sans-serif;
+  --font-mono: var(--font-spline-mono), "Spline Sans Mono", ui-monospace, monospace;
+  --display-weight: 400; --display-tracking: -0.035em; --display-tracking-xl: -0.04em;
+}

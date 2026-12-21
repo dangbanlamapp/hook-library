@@ -1,0 +1,279 @@
+{
+  "project": "Hooked · final",
+  "lang": "en",
+  "copy": {
+    "brand": "Hooked",
+    "nav": [
+      "Library",
+      "Categories",
+      "Saved"
+    ],
+    "navCta": "Sign in",
+    "eyebrow": "212 hooks · 8 categories",
+    "headline": "Hooks that stop the scroll.",
+    "sub": "A library of proven video openings for Reels, TikTok and Shorts. Watch each hook, then learn why it works, when to use it and how to make your own.",
+    "cta": "Browse hooks",
+    "ctaSecondary": "See categories",
+    "accentCta": "Save hook",
+    "specimenHeadline": "The first three seconds decide everything.",
+    "specimen": "A question hook works because the viewer's brain wants to close the gap. Ask something they can't answer yet, but care about, and they'll stay to hear it. Use it when your video gives a clear payoff in the first half. Open on a face, not a logo. Say the question in under two seconds, then pause before you answer.",
+    "diacritics": "“Wait—don’t scroll.” 0:00–0:03 · 1,284 saves · #014 · ½ & ? !",
+    "badge": "New",
+    "link": "See how it works",
+    "cards": [
+      {
+        "meta": "Question · 0:03",
+        "title": "The impossible question",
+        "body": "Ask what your viewer has always wondered, then make them wait one beat for the answer."
+      },
+      {
+        "meta": "Pattern interrupt · 0:02",
+        "title": "Start mid-sentence",
+        "body": "Cut in halfway through a thought so the viewer feels they missed something."
+      }
+    ],
+    "form": {
+      "title": "Get five new hooks every Monday",
+      "email": "Email",
+      "emailPlaceholder": "you@studio.com",
+      "select": "Where you post most",
+      "options": [
+        "TikTok",
+        "Instagram Reels",
+        "YouTube Shorts",
+        "All of them"
+      ],
+      "name": "Name",
+      "invalidValue": "x",
+      "error": "That looks too short. Use the name you go by.",
+      "checkbox": "Send me the weekly hooks email",
+      "submit": "Subscribe"
+    },
+    "footer": "© 2026 Hooked"
+  },
+  "directions": [
+    {
+      "id": "final",
+      "tier": "final",
+      "name": "Lights Down · Rec Dot",
+      "bigIdea": "Hooked is a screening room with the camera rolling: every page opens with the lights down on a black masthead, a white sheet rises over it like a screen, and the only light the interface adds is a red recording dot that marks the moment a hook lands.",
+      "concept": "The top of each page is black: the page title huge in white with a grey second line, one paragraph in light grey, and the logo Hooked● with its red dot. Below it, a white sheet with big rounded top corners slides up and holds everything you use: the filter pills, the grid of clips, the hook detail (opened as a new sheet over the grid). The red dot is the single accent and always means \"this is the moment\": it lights up on each clip when the hook lands, with the time under the tile (\"● 0:01.2\"); it fills when you save a hook; it sits in the active filter pill. Everything else is black, white and grey, so the clips are the only colour on screen.",
+      "references": [
+        "ref-108supply-grid.jpg",
+        "ref-promptmotion-filters.jpg"
+      ],
+      "keywords": [
+        "lights down",
+        "rising sheet",
+        "rec dot",
+        "one red light",
+        "weight 400",
+        "the moment it hooks"
+      ],
+      "system": {
+        "type": "Host Grotesk at weight 400 for nearly everything, including huge titles; 500 only for buttons and tile names. Spline Sans Mono, tabular, for times and counts (\"● 0:01.2\", \"212\").",
+        "color": "Black masthead (~25% of the first screen), white sheet, pure greys. Rec Red on under 1% of the screen, almost always as a dot; at most one red button per screen. Clips bring all other colour.",
+        "shape": "Sheet: 28px top corners. Tiles 14px. Pills for nav, filters, buttons. Circles only for the dot. No borders around media, no shadows.",
+        "motifs": "Rising sheet, black masthead, logo dot, hook-moment dot, save dot, hook-time caption, pill filter bar with dot, Pause previews.",
+        "imagery": "9:16 clips edge to edge in their rounded tile; dot top-right while playing; caption underneath (name left, category right, hook time below).",
+        "motion": "Sheets rise (300ms ease-out) and fall. The dot switches on at the hook time, in sync with the loop, with no fade. Pause previews stops all GIFs and leaves the dots on.",
+        "texture": "None. Flat black, flat white.",
+        "layout": "Masthead: title left, paragraph right, pill nav top-right. Sheet: chip bar, then a 4-column grid (2 on mobile)."
+      },
+      "motifs": [
+        {
+          "name": "Rising sheet",
+          "description": "White sheet, 28px top corners, sliding up over the black masthead.",
+          "use": "Library, category pages, hook detail (a new sheet over the grid).",
+          "html": "<div class=\"m-rise\"><div class=\"m-rise-sheet\"><span></span><span></span><span></span></div></div>"
+        },
+        {
+          "name": "Black masthead",
+          "description": "Huge white title, grey second line, light grey paragraph, live count with the dot.",
+          "use": "Top of every page.",
+          "html": "<div class=\"m-mast\"><p>Questions<br><span>34 hooks</span></p></div>"
+        },
+        {
+          "name": "Logo dot",
+          "description": "The wordmark ends in the rec dot.",
+          "use": "Logo, favicon (the dot alone), loading state.",
+          "html": "<div class=\"m-mast m-mast-btn\"><span class=\"m-logo\">Hooked<i class=\"m-dot \"></i></span></div>"
+        },
+        {
+          "name": "Hook-moment dot",
+          "description": "Red dot top-right on a playing clip, on at the hook time.",
+          "use": "Every preview on the grid and the detail video.",
+          "html": "<div style=\"width:92px\"><div class=\"m-clip c3\"><i class=\"m-dot m-blink m-on-clip\"></i></div></div>"
+        },
+        {
+          "name": "Save dot",
+          "description": "Outline = not saved, filled = saved.",
+          "use": "Save on tiles and detail; the one red button is \"● Save hook\".",
+          "html": "<div class=\"m-chips m-sheet-bg\"><span class=\"m-chip\"><i class=\"m-dot m-outline\"></i> Save</span><span class=\"m-red\"><i class=\"m-dot \"></i> Save hook</span></div>"
+        },
+        {
+          "name": "Hook-time caption + filter dot",
+          "description": "Mono tabular time under tiles; dot in the active pill.",
+          "use": "Grid captions; category filter.",
+          "html": "<div class=\"m-chips m-sheet-bg\"><span class=\"m-chip on\"><i class=\"m-dot \"></i> Questions <em>34</em></span><span class=\"m-time\"><i class=\"m-dot \"></i> 0:01.2 / 0:03.0</span><span class=\"m-pause\">Pause previews</span></div>"
+        }
+      ],
+      "keyVisual": "<div class=\"kv-a\">\n    <div class=\"kv-a-top\"><span class=\"m-logo\">Hooked<i class=\"m-dot \"></i></span><span class=\"kv-a-nav\"><span class=\"on\">Library</span><span>Categories</span><span>Saved</span></span><span class=\"m-go\">Sign in</span></div>\n    <div class=\"kv-a-mast\"><h2>Hooks that stop<br><span>the scroll.</span></h2><div><p class=\"m-live\"><i class=\"m-dot \"></i> 212 hooks, each marked where it lands</p><p style=\"margin-top:14px\">Proven video openings for Reels, TikTok and Shorts. Watch each one, then learn why it works, when to use it and how to make your own.</p></div></div>\n    <div class=\"kv-a-sheet\">\n      <div class=\"m-chips\"><span class=\"m-chip on\"><i class=\"m-dot \"></i> All <em>212</em></span><span class=\"m-chip\">Questions <em>34</em></span><span class=\"m-chip\">Pattern interrupts <em>29</em></span><span class=\"m-chip\">Bold claims <em>31</em></span><span class=\"m-chip\">Stories <em>27</em></span><span class=\"m-pause\">Pause previews</span></div>\n      <div class=\"m-grid4\"><figure class=\"t\"><div class=\"m-clip c1\"><i class=\"m-dot m-blink m-on-clip\"></i><span class=\"m-tag\">NEW</span></div><figcaption><b>The impossible question</b><span>Question</span><i class=\"m-time\"><i class=\"m-dot \"></i> 0:01.2</i></figcaption></figure><figure class=\"t\"><div class=\"m-clip c2\"></div><figcaption><b>Start mid-sentence</b><span>Pattern interrupt</span><i class=\"m-time\"><i class=\"m-dot m-outline\"></i> 0:00.4</i></figcaption></figure><figure class=\"t\"><div class=\"m-clip c4\"></div><figcaption><b>The bold number</b><span>Bold claim</span><i class=\"m-time\"><i class=\"m-dot m-outline\"></i> 0:00.9</i></figcaption></figure><figure class=\"t\"><div class=\"m-clip c5\"></div><figcaption><b>\"I was wrong about…\"</b><span>Contrarian</span><i class=\"m-time\"><i class=\"m-dot \"></i> 0:01.8</i></figcaption></figure></div>\n    </div>\n  </div>",
+      "rationale": [
+        {
+          "choice": "Lights Down layout with the Rec Dot as the only accent",
+          "because": "User: \"Lights Down… combined with the rec dot design elements because that match the themes\". A dark screening room and a recording light are both video; one red light in a dark room needs no second accent, so exit-sign green is dropped."
+        },
+        {
+          "choice": "Rec Red #D9251B on under 1% of the screen",
+          "because": "Both references own one accent on a tiny area. Red reads as REC to every creator and gives \"Hooked\" its meaning: the moment you hook them (brief tension)."
+        },
+        {
+          "choice": "Host Grotesk 400, huge titles, grey second line",
+          "because": "Measured on 108.supply: one neo-grotesque at 400, hierarchy from size and grey. Diatype is paid; brief: Google Fonts only."
+        },
+        {
+          "choice": "Greys on black lifted to #D0D0D0 / #9A9A9A",
+          "because": "APCA: #A6A6A6 body text on black scored Lc 54 (needs 75). #D0D0D0 scores 78, #9A9A9A 48 for large titles."
+        },
+        {
+          "choice": "Error shifted to crimson #B4233C, never a dot",
+          "because": "Rec Red and a stock error red share a hue (29°). The error moves toward 15° and always uses an icon + message, so a dot only ever means \"the moment\"."
+        }
+      ],
+      "palette": {
+        "primary": [
+          {
+            "name": "Projection Black",
+            "hex": "#0A0A0A",
+            "use": "Masthead, text, primary buttons, active pill"
+          }
+        ],
+        "secondary": [
+          {
+            "name": "Seat Grey",
+            "hex": "#F2F2F2",
+            "use": "Tile placeholders, secondary buttons, inputs"
+          }
+        ],
+        "accent": [
+          {
+            "name": "Rec Red",
+            "hex": "#D9251B",
+            "use": "The dot: logo, hook moment, saved, active filter; one red button per screen max; never text"
+          }
+        ],
+        "neutral": [
+          {
+            "name": "Screen White",
+            "hex": "#FFFFFF",
+            "use": "The sheet"
+          },
+          {
+            "name": "House Grey",
+            "hex": "#6B6B6B",
+            "use": "Captions, counts, times on white"
+          },
+          {
+            "name": "Aisle Line",
+            "hex": "#E6E6E6",
+            "use": "Pill borders, dividers"
+          },
+          {
+            "name": "Lamp Grey",
+            "hex": "#D0D0D0",
+            "use": "Paragraph and nav on black"
+          },
+          {
+            "name": "Dim Grey",
+            "hex": "#9A9A9A",
+            "use": "Second line of masthead titles (48px+)"
+          },
+          {
+            "name": "Booth Black",
+            "hex": "#1C1C1C",
+            "use": "Pill nav track, secondary buttons on black"
+          }
+        ],
+        "semantic": [
+          {
+            "name": "Success",
+            "hex": "#1D7A4D",
+            "use": "Copied, subscribed. Text + icon."
+          },
+          {
+            "name": "Warning",
+            "hex": "#A35C00",
+            "use": "GIF failed, slow connection. Text + icon."
+          },
+          {
+            "name": "Error",
+            "hex": "#B4233C",
+            "use": "Crimson, away from Rec Red: always icon + message, never a dot."
+          },
+          {
+            "name": "Info",
+            "hex": "#2F5E8C",
+            "use": "Tips."
+          }
+        ]
+      },
+      "typefaces": [
+        {
+          "role": "main",
+          "family": "Host Grotesk",
+          "source": "Google Fonts (OFL)",
+          "use": "Everything: titles at 400, UI, why / when / how"
+        },
+        {
+          "role": "secondary",
+          "family": "Spline Sans Mono",
+          "source": "Google Fonts (OFL)",
+          "use": "Hook times, counts, tiny tags; tabular figures"
+        }
+      ],
+      "fonts": {
+        "css": [
+          "https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..800;1,300..800&family=Spline+Sans+Mono:wght@400;600&display=swap"
+        ],
+        "display": "'Host Grotesk', Arial, sans-serif",
+        "body": "'Host Grotesk', Arial, sans-serif",
+        "displayWeight": 400,
+        "bodyWeight": 400,
+        "headingCase": "none",
+        "headingTracking": "-0.035em",
+        "headingLineHeight": 0.98,
+        "scale": 1.333,
+        "check": "fontcheck: Host Grotesk (300–800 + italics) and Spline Sans Mono pass French (Latin covers English). Google Fonts (OFL)."
+      },
+      "color": {
+        "bg": "#FFFFFF",
+        "surface": "#FFFFFF",
+        "text": "#0A0A0A",
+        "muted": "#6B6B6B",
+        "border": "#E6E6E6",
+        "primary": "#0A0A0A",
+        "onPrimary": "#FFFFFF",
+        "secondary": "#F2F2F2",
+        "onSecondary": "#0A0A0A",
+        "accent": "#D9251B",
+        "onAccent": "#FFFFFF",
+        "error": "#B4233C",
+        "success": "#1D7A4D",
+        "warning": "#A35C00",
+        "info": "#2F5E8C"
+      },
+      "shape": {
+        "radius": "999px",
+        "radiusLg": "14px",
+        "borderWidth": "1px",
+        "shadow": "none"
+      },
+      "density": "regular",
+      "imagery": "9:16 clip in a 14px rounded tile; caption underneath",
+      "shapes": "Big-radius sheet, 14px tiles, pills; no borders around media, no shadows.",
+      "motion": "Sheets rise and fall (300ms ease-out); the dot switches on at the hook time; Pause previews stops all GIFs.",
+      "css": "\n.m-clip{position:relative;aspect-ratio:9/16;background:var(--c,#3a3a3a);overflow:hidden;border-radius:14px}\n.m-clip::before{content:\"\";position:absolute;left:50%;top:31%;width:30%;aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:var(--f,rgba(0,0,0,.25))}\n.m-clip::after{content:\"\";position:absolute;left:50%;bottom:-6%;width:72%;height:40%;border-radius:46% 46% 0 0;transform:translateX(-50%);background:var(--f,rgba(0,0,0,.25))}\n.c1{--c:#C98A63}.c2{--c:#27443F;--f:rgba(255,255,255,.14)}.c3{--c:#B8BFC4}.c4{--c:#8C3B2E;--f:rgba(0,0,0,.3)}.c5{--c:#D8C7A8}.c6{--c:#1E2430;--f:rgba(255,255,255,.12)}.c7{--c:#6F7F5B}.c8{--c:#E2D5CB}\n.m-tag{position:absolute;left:10px;top:10px;z-index:1;font:600 10px/1 var(--mono,monospace);letter-spacing:.06em;padding:5px 7px;border-radius:999px}\n.t{margin:0}.t figcaption{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin-top:10px;font-size:14px;line-height:1.35}\n.t figcaption b{font-weight:500;color:var(--text)}.t figcaption span{color:var(--muted)}.t figcaption i{grid-column:1/-1;font-style:normal;color:var(--muted)}\n.m-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}\n.m-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}\n.m-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:14px;color:var(--text);background:transparent;white-space:nowrap}\n.m-chip em{font-style:normal;color:var(--muted)}\n.m-chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}.m-chip.on em{color:color-mix(in oklab,var(--bg) 60%,transparent)}\n.m-pause{margin-left:auto;font-size:14px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}\n.m-pause::before{content:\"\";width:9px;height:11px;border-left:3px solid currentColor;border-right:3px solid currentColor;box-sizing:border-box}\n.card{border:0!important;background:transparent!important}\n.card .media{border-radius:14px;border:0}\n.card-body{padding:12px 0 0!important}\n.btn{border-radius:999px}\n.form{border-radius:20px}\n.form input,.form select{border-radius:12px}\n.motif-stage{border-radius:16px}\n&{--mono:'Spline Sans Mono',monospace}\n.m-rise{width:100%;height:100%;background:#0A0A0A;position:relative;overflow:hidden}\n.m-rise-sheet{position:absolute;left:14px;right:14px;bottom:-10px;height:62%;background:#fff;border-radius:22px 22px 0 0;display:flex;gap:8px;padding:16px;animation:a-rise 2.4s ease-out infinite alternate}\n.m-rise-sheet span{flex:1;background:#F2F2F2;border-radius:8px;height:70px}\n@keyframes a-rise{from{transform:translateY(55%)}to{transform:translateY(0)}}\n@media (prefers-reduced-motion:reduce){.m-rise-sheet{animation:none}}\n.m-mast{width:100%;height:100%;background:#0A0A0A;display:flex;align-items:flex-end;padding:18px}\n.m-mast p{margin:0;color:#fff;font-size:34px;line-height:1;letter-spacing:-.035em}.m-mast p span{color:#8E8E8E}\n.m-mast-btn{align-items:center;justify-content:center}\n.m-sheet-bg{width:100%;height:100%;background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;align-content:center}\n.motif-stage{background:#F2F2F2}\n.kv-a{background:#0A0A0A;color:#fff;padding-top:18px}\n.kv-a-top{display:flex;align-items:center;gap:18px;padding:0 28px}\n.kv-a-logo{font-size:22px;font-weight:500;letter-spacing:-.03em}\n.kv-a-nav{display:flex;gap:4px;background:#1C1C1C;border-radius:999px;padding:4px;margin-left:auto}\n.kv-a-nav span{padding:7px 14px;border-radius:999px;font-size:14px;color:#cfcfcf}.kv-a-nav .on{background:#fff;color:#0A0A0A}\n.kv-a-mast{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:end;padding:90px 28px 56px}\n.kv-a-mast h2{color:#fff;font-size:clamp(48px,7vw,96px)!important;line-height:.95!important}\n.kv-a-mast h2 span{color:#8E8E8E}\n.kv-a-mast p{color:#A6A6A6;font-size:19px;line-height:1.4;margin:0;max-width:34ch}\n.kv-a-sheet{background:#fff;color:#0A0A0A;border-radius:28px 28px 0 0;padding:26px 28px 34px;display:grid;gap:24px}\n.nav{background:#0A0A0A;color:#fff;border-color:#0A0A0A}.nav nav{color:#A6A6A6}\n.hero{background:#0A0A0A;color:#fff;padding-bottom:110px!important}\n.hero h1{color:#fff;max-width:13ch}.hero .lede{color:#A6A6A6}.hero .eyebrow{color:#8E8E8E}\n.hero .btn-primary{background:#fff;color:#0A0A0A}.hero .btn-secondary{background:#1C1C1C;color:#fff}\n.type{background:#fff;border-radius:28px 28px 0 0;margin-top:-40px;position:relative;border:0!important}\n.link{color:var(--text);font-weight:500}\n.btn{font-weight:500}\n@media (max-width:900px){.kv-a-mast{grid-template-columns:1fr}.m-grid4{grid-template-columns:repeat(2,1fr)}}\n.m-dot{display:inline-block;width:.42em;height:.42em;min-width:8px;min-height:8px;border-radius:50%;background:#D9251B;vertical-align:.12em}\n.m-dot.m-outline{background:transparent;box-shadow:inset 0 0 0 1.5px #D9251B}\n.m-on-clip{position:absolute;right:12px;top:12px;width:10px;height:10px;z-index:2;box-shadow:0 0 0 3px rgba(255,255,255,.9)}\n.m-blink{animation:f-rec 3s steps(1) infinite}\n@keyframes f-rec{0%{opacity:0}40%{opacity:1}100%{opacity:1}}\n@media (prefers-reduced-motion:reduce){.m-blink{animation:none}}\n.m-tag{background:#fff;color:#0A0A0A}\n.m-time{font:500 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);display:inline-flex;gap:6px;align-items:center}\n.m-chip .m-dot{margin:0}\n.m-logo{font-size:22px;font-weight:500;letter-spacing:-.03em;color:#fff}\n.m-logo .m-dot{width:8px;height:8px;margin-left:3px;vertical-align:.55em}\n.m-go{display:inline-block;background:#fff;color:#0A0A0A;border-radius:999px;padding:9px 18px;font-size:15px}\n.m-red{display:inline-flex;align-items:center;gap:8px;background:#D9251B;color:#fff;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:500}\n.m-red .m-dot{background:#fff}\n.m-live{display:inline-flex;align-items:center;gap:8px;font:500 13px var(--mono);color:#D0D0D0}\n.kv-a-mast .m-live{font-size:13px;line-height:1.3}\n.m-mast p span{color:#9A9A9A}\n.kv-a-mast h2 span{color:#9A9A9A}.kv-a-mast p{color:#D0D0D0}\n.kv-a-nav span{color:#D0D0D0}\n.nav .btn-ghost{background:#fff;color:#0A0A0A;border-color:#fff}\n.nav nav{color:#D0D0D0}\n.logo::after{content:\"\";display:inline-block;width:8px;height:8px;border-radius:50%;background:#D9251B;margin-left:3px;vertical-align:.5em}\n.hero .lede{color:#D0D0D0}.hero .eyebrow{color:#D0D0D0;font-family:var(--mono);text-transform:none;letter-spacing:0}\n.hero .eyebrow::before{content:\"\";display:inline-block;width:8px;height:8px;border-radius:50%;background:#D9251B;margin-right:8px;vertical-align:.05em}\n.badge{background:transparent;color:var(--text);font-family:var(--mono);font-size:12px;padding:0;text-transform:none;letter-spacing:0}\n.badge::before{content:\"\";display:inline-block;width:7px;height:7px;border-radius:50%;background:#D9251B;margin-right:5px;vertical-align:.1em}\n.card .media::before{content:\"\";position:absolute;right:14px;top:14px;width:10px;height:10px;border-radius:50%;background:#D9251B;box-shadow:0 0 0 3px #fff}\n.meta{font-family:var(--mono);font-size:12px}\n.btn-accent{color:#fff}"
+    }
+  ]
+}

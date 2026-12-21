@@ -1,0 +1,103 @@
+/* Page CSS: only inside the visuals (the library window, the clip tiles, the hook detail, the step panels)
+   and the logo's rec dot. Rec Red is a dot only, never text. */
+  :root { --rec: #d9251b; }
+  /* close-word: the name hand-set to run line to line (sections-library.md, close-word) */
+  @media (min-width: 640px) { .close__word { font-size: clamp(64px, 23vw, 330px); } }
+  .close__word { line-height: 1; }
+  .rec-dot { display: inline-block; width: .32em; height: .32em; border-radius: 50%; background: var(--rec); vertical-align: .08em; margin-left: .06em; }
+  .nav__logo .rec-dot { width: 8px; height: 8px; vertical-align: 2px; margin-left: 2px; }
+
+  /* hero: the white sheet rising inside the black masthead, the library window cut by its right and bottom */
+  .hero__art { --ground-bg: #ffffff; --ground-surface: #f2f2f2; --ground-ink: #0a0a0a; border-radius: 28px; }
+  .hk-win { background: #fff; color: #0a0a0a; border: 1px solid #e6e6e6; border-radius: 14px; overflow: hidden; font: 400 13px/16px var(--font-text); }
+  .hk-win__bar { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-bottom: 1px solid #e6e6e6; color: #6b6b6b; }
+  .hk-win__bar b { color: #0a0a0a; font-weight: 500; }
+  .hk-pills { display: flex; gap: 6px; padding: 14px 16px 4px; }
+  .hk-pill { height: 28px; padding: 0 12px; border-radius: 999px; background: #f2f2f2; display: inline-flex; align-items: center; color: #0a0a0a; white-space: nowrap; }
+  .hk-pill.is-on { background: #0a0a0a; color: #fff; }
+  @media (max-width: 639px) { .hero__art .hk-pill:nth-child(n+4) { display: none; } .hk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero__art .hk-grid > :nth-child(n+3) { display: none; } }
+  .hk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 16px; padding: 16px 48px 16px 16px; }
+  .hk-clip { position: relative; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; background: #e6e6e6; }
+  .hk-clip > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; }
+  .hk-dot { position: absolute; top: 12px; right: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--rec); box-shadow: 0 0 0 3px #fff; }
+  .hk-cap { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  .hk-cap b { font-weight: 500; font-size: 14px; }
+  .hk-cap span { color: #6b6b6b; white-space: nowrap; }
+  .hk-time { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font: 500 12px/16px var(--font-mono); font-variant-numeric: tabular-nums; color: #6b6b6b; }
+  .hk-time i { width: 6px; height: 6px; border-radius: 50%; background: var(--rec); }
+  .hero__art > .ly-piece--note { right: 24px; bottom: 24px; width: 300px; padding: 18px 20px; background: #fff; color: #0a0a0a; border: 1px solid #e6e6e6; border-radius: 14px; font: 400 13px/18px var(--font-text); }
+  .hk-note__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .hk-note__head h5 { font: 500 15px/20px var(--font-text); margin: 0; }
+  .hk-note ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: s; }
+  .hk-note li { display: grid; grid-template-columns: 20px 1fr; counter-increment: s; }
+  .hk-note li::before { content: counter(s); font: 500 12px/18px var(--font-mono); color: #6b6b6b; }
+
+  /* app-frame: the hook list beside the open hook (sections-library.md, app-frame) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) { .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } .app > .app__pane--list { max-height: 252px; } .app > .app__pane--list::after { display: none; } .app .ui-win__side { display: none; } .app .ui-win__body { grid-template-columns: minmax(0, 1fr); } .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); } }
+  @media (max-width: 639px) { .app.ui { grid-template-rows: minmax(0, 1fr); } .app > .app__pane--list { display: none; } .app > .app__pane + .app__pane { border-top: 0; } }
+  #library .ui-win__cols, #library .ui-win__row { grid-template-columns: minmax(0, 1fr) 64px; }
+  #library .ui-win__cols span:first-child { grid-column: auto; }
+  #library .ui-win__row { height: 52px; grid-template-rows: 18px 16px; align-content: center; row-gap: 1px; }
+  #library .ui-win__row > * { min-width: 0; }
+  #library .ui-win__who { font-weight: 500; grid-row: 1; grid-column: 1; }
+  #library .ui-win__sub { grid-row: 2; grid-column: 1; color: var(--u-soft); }
+  #library .hk-t { grid-row: 1 / 3; grid-column: 2; justify-self: end; font: 500 12px/16px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--u-soft); }
+  #library .ui-win__row.is-sel { box-shadow: inset 2px 0 0 var(--u-ink); }
+  .hk-open { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; padding: 28px; font: 400 14px/21px var(--font-text); color: #0a0a0a; }
+  .hk-open__head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+  .hk-open h4 { font: 400 24px/28px var(--font-display); letter-spacing: -0.02em; margin: 0 0 4px; }
+  .hk-open__meta { color: #6b6b6b; }
+  .hk-save { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--rec); color: #fff; font-weight: 500; white-space: nowrap; }
+  .hk-save i { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+  .hk-open h5 { font: 500 12px/16px var(--font-text); text-transform: uppercase; letter-spacing: .06em; color: #6b6b6b; margin: 22px 0 6px; }
+  .hk-open p { margin: 0; max-width: 52ch; }
+  .hk-open ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 6px; }
+  .hk-open ol li { display: grid; grid-template-columns: 24px 1fr; counter-increment: s; }
+  .hk-open ol li::before { content: counter(s); font: 500 12px/21px var(--font-mono); color: #6b6b6b; }
+  @media (max-width: 1279px) { .hk-open { grid-template-columns: 160px minmax(0, 1fr); gap: 22px; padding: 22px; } }
+  @media (max-width: 639px) { .hk-open { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 16px; } .hk-open__head { flex-direction: column; } }
+
+  /* the moment: one clip and its scrub line */
+  #moment .frame { background: #f2f2f2; }
+  .hk-player { position: absolute; left: 56px; top: 48px; width: 200px; }
+  .hk-scrub { position: absolute; left: 288px; top: 48px; right: 40px; background: #fff; border: 1px solid #e6e6e6; border-radius: 14px; padding: 20px; color: #0a0a0a; font: 400 13px/18px var(--font-text); }
+  .hk-scrub__line { position: relative; height: 4px; margin: 26px 0 10px; background: #e6e6e6; border-radius: 2px; }
+  .hk-scrub__line::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 53.3%; background: #0a0a0a; border-radius: 2px; }
+  .hk-scrub__line i { position: absolute; left: 53.3%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--rec); box-shadow: 0 0 0 3px #fff; }
+  .hk-scrub__ticks { display: flex; justify-content: space-between; font: 500 12px/16px var(--font-mono); font-variant-numeric: tabular-nums; color: #6b6b6b; }
+  .hk-scrub dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 22px 0 0; padding-top: 16px; border-top: 1px solid #e6e6e6; }
+  .hk-scrub dt { color: #6b6b6b; }
+  .hk-scrub dd { margin: 0; font: 500 13px/18px var(--font-mono); font-variant-numeric: tabular-nums; }
+  @media (max-width: 1279px) { .hk-player { left: 28px; top: 24px; width: 140px; } .hk-scrub { left: 196px; top: 24px; right: 24px; } }
+  @media (max-width: 639px) { .hk-player { left: 16px; top: 16px; width: 140px; } .hk-scrub { left: 172px; top: 16px; right: -60px; padding: 14px; } .hk-scrub dl { display: none; } }
+
+  /* steps: one panel each, the hook's own notes */
+  #steps .panel { --p-h: 400px; background: #fff; }
+  /* the steps run two-up below 1280 (cards.css), so the section takes two screens there and on a phone */
+  @media (max-width: 1279px) { #steps { --h: 2; } #steps .panel { --p-h: 340px; } }
+  @media (max-width: 639px) { #steps { --hm: 2; } #steps .panel { --p-h: 320px; } }
+  /* Host Grotesk sets wide: the collage h1 at 0.9 of the default grotesk size (layout.css --ly-scale) */
+  :root { --ly-scale: .9; }
+  .hk-step { position: absolute; left: 28px; right: 28px; top: 28px; color: #0a0a0a; font: 400 13px/18px var(--font-text); }
+  .hk-step--pick { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; }
+  .hk-step--pick .hk-pills { padding: 0; flex-wrap: wrap; }
+  .hk-shots { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .hk-shots li { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 12px 0; border-top: 1px solid #e6e6e6; }
+  .hk-shots li:first-child { border-top: 0; padding-top: 0; }
+  .hk-shots b { font-weight: 500; display: block; }
+  .hk-shots span { color: #6b6b6b; }
+  .hk-shots em { font: 500 12px/18px var(--font-mono); font-style: normal; font-variant-numeric: tabular-nums; color: #6b6b6b; }
+  .hk-track { position: relative; display: grid; grid-template-columns: 2fr 1.2fr 3fr 2fr; gap: 3px; height: 56px; margin-top: 34px; }
+  .hk-track span { background: #e6e6e6; border-radius: 6px; }
+  .hk-track span:nth-child(2) { background: #d0d0d0; }
+  .hk-track__head { position: absolute; top: -12px; bottom: -12px; left: 36%; width: 2px; background: #0a0a0a; }
+  .hk-track__head i { position: absolute; top: -6px; left: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--rec); box-shadow: 0 0 0 3px #fff; }
+  .hk-track__ticks { display: flex; justify-content: space-between; margin-top: 18px; font: 500 12px/16px var(--font-mono); font-variant-numeric: tabular-nums; color: #6b6b6b; }
+  .hk-track__note { margin-top: 22px; padding-top: 14px; border-top: 1px solid #e6e6e6; display: flex; justify-content: space-between; }
+  .hk-track__note em { font: 500 13px/18px var(--font-mono); font-style: normal; }

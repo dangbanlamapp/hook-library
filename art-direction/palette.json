@@ -1,0 +1,51 @@
+{
+  "$description": "Hooked · Lights Down + Rec Dot · base palette only (no ramps). See art-direction.md for usage.",
+  "color": {
+    "$type": "color",
+    "primary": {
+      "projectionBlack": { "$value": "#0A0A0A", "$description": "Masthead field, text, primary buttons, active pill" }
+    },
+    "secondary": {
+      "seatGrey": { "$value": "#F2F2F2", "$description": "Tile placeholder while a GIF loads, secondary buttons, inputs" }
+    },
+    "accent": {
+      "recRed": { "$value": "#D9251B", "$description": "The rec dot: logo, hook moment, saved, active filter. Max one red button per screen" }
+    },
+    "neutral": {
+      "screenWhite": { "$value": "#FFFFFF", "$description": "The sheet: page background" },
+      "houseGrey":   { "$value": "#6B6B6B", "$description": "Secondary text, counts, times on the sheet" },
+      "aisleLine":   { "$value": "#E6E6E6", "$description": "Pill borders, dividers on the sheet" },
+      "dimGrey":     { "$value": "#9A9A9A", "$description": "Second line of masthead titles (black only)" },
+      "lampGrey":    { "$value": "#D0D0D0", "$description": "Body text and nav on the masthead (black only)" },
+      "boothBlack":  { "$value": "#1C1C1C", "$description": "Pill nav track and secondary buttons on the masthead" }
+    },
+    "semantic": {
+      "success": { "$value": "#1D7A4D", "$description": "Copied, subscribed. Text + icon" },
+      "warning": { "$value": "#A35C00", "$description": "GIF failed to load, slow connection. Text + icon" },
+      "error":   { "$value": "#B4233C", "$description": "Form errors. Shifted toward crimson away from Rec Red; always icon + message, never a dot" },
+      "info":    { "$value": "#2F5E8C", "$description": "Tips" }
+    }
+  },
+  "$extensions": {
+    "art-direction": {
+      "contrastPairs": [
+        { "fg": "{color.neutral.screenWhite}", "bg": "{color.primary.projectionBlack}", "use": "body", "note": "masthead titles, primary buttons" },
+        { "fg": "{color.neutral.lampGrey}", "bg": "{color.primary.projectionBlack}", "use": "body", "note": "masthead paragraph and nav" },
+        { "fg": "{color.neutral.dimGrey}", "bg": "{color.primary.projectionBlack}", "use": "large", "note": "second line of display titles only (48px+)" },
+        { "fg": "{color.neutral.lampGrey}", "bg": "{color.neutral.boothBlack}", "use": "text", "note": "inactive items in the pill nav" },
+        { "fg": "{color.accent.recRed}", "bg": "{color.primary.projectionBlack}", "use": "decorative", "note": "rec dot on the masthead (logo, live count): WCAG 3.99 passes; APCA Lc 29 just under 30, so the dot is never the only signal there and is at least 8px" },
+        { "fg": "{color.primary.projectionBlack}", "bg": "{color.neutral.screenWhite}", "use": "body" },
+        { "fg": "{color.neutral.houseGrey}", "bg": "{color.neutral.screenWhite}", "use": "body", "note": "captions, counts, times" },
+        { "fg": "{color.primary.projectionBlack}", "bg": "{color.secondary.seatGrey}", "use": "body", "note": "secondary buttons, inputs" },
+        { "fg": "{color.neutral.houseGrey}", "bg": "{color.secondary.seatGrey}", "use": "text", "note": "placeholder text in inputs" },
+        { "fg": "{color.neutral.screenWhite}", "bg": "{color.accent.recRed}", "use": "text", "note": "the one red button (Save hook), 15px+ weight 500" },
+        { "fg": "{color.accent.recRed}", "bg": "{color.neutral.screenWhite}", "use": "ui", "note": "rec dot on the sheet; never red text" },
+        { "fg": "{color.neutral.aisleLine}", "bg": "{color.neutral.screenWhite}", "use": "decorative", "note": "pill borders: the pill text carries meaning, not the border" },
+        { "fg": "{color.semantic.success}", "bg": "{color.neutral.screenWhite}", "use": "text" },
+        { "fg": "{color.semantic.warning}", "bg": "{color.neutral.screenWhite}", "use": "text" },
+        { "fg": "{color.semantic.error}", "bg": "{color.neutral.screenWhite}", "use": "text" },
+        { "fg": "{color.semantic.info}", "bg": "{color.neutral.screenWhite}", "use": "text" }
+      ]
+    }
+  }
+}

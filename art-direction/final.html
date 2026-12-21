@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hooked · final · directions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..800;1,300..800&amp;family=Spline+Sans+Mono:wght@400;600&amp;display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 ui-sans-serif,system-ui,sans-serif;background:#e9e9e7;color:#1a1a1a}
+.bar{position:sticky;top:0;z-index:10;background:#111;color:#eee;display:flex;gap:12px;align-items:center;padding:10px 20px;flex-wrap:wrap}
+.bar a{color:#eee;text-decoration:none;border:1px solid #444;padding:3px 10px;border-radius:4px}.bar label{margin-left:auto}
+.insp{display:flex;gap:10px;padding:16px 20px;overflow-x:auto;background:#ddd}.insp img{height:120px;border:1px solid #bbb}
+.grid{display:grid;gap:28px;padding:28px 20px}body.side .grid{grid-template-columns:repeat(var(--n),minmax(380px,1fr));overflow-x:auto}
+body.side .spec{font-size:15px}body.side .cards{grid-template-columns:1fr}body.side .spec h1{font-size:calc(var(--h1)*.62)}
+.meta-strip{background:#fff;border:1px solid #ccc;padding:16px 18px;margin-bottom:0}
+.meta-strip h2{margin:0 0 4px;font-size:18px}.tier{font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;background:#111;color:#fff;padding:3px 6px;border-radius:3px;margin-right:8px;vertical-align:2px}
+.kw span{display:inline-block;background:#eee;border-radius:3px;padding:1px 7px;margin:2px 4px 2px 0;font-size:12px}
+.meta-strip ul{margin:8px 0;padding-left:18px}.meta-strip li{margin:2px 0}
+.palette{display:grid;gap:10px;margin:12px 0}.prole h4{margin:0 0 4px;font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:#666}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}.pchip{width:200px;font-size:12px;line-height:1.35}.pchip i{display:block;height:34px;border:1px solid #0002;border-radius:4px;margin-bottom:4px}
+.pchip code{font-size:11px;color:#555}.pchip span{display:block;color:#555}
+.typefaces{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 12px}.tf{display:flex;gap:12px;align-items:center;border:1px solid #ddd;border-radius:6px;padding:8px 12px;font-size:12.5px;max-width:420px}
+.tf-sample{font-size:26px;line-height:1.3;white-space:nowrap}.tf-sample span{font-size:18px;color:#666}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.swatches div{width:86px;font:11px/1.3 ui-monospace,monospace}.swatches i{display:block;height:36px;border:1px solid #0002;border-radius:3px;margin-bottom:3px}
+.cr{display:inline-block;font:11px ui-monospace,monospace;background:#e7f3e9;color:#174d24;padding:1px 6px;margin:2px 4px 2px 0;border-radius:3px}.cr.bad{background:#fbe4e4;color:#8a1111}
+details{margin-top:6px}summary{cursor:pointer;color:#555}
+.spec{background:var(--bg);color:var(--text);font-family:var(--body);font-weight:var(--bw);font-size:16px;line-height:1.6;border:1px solid #ccc;border-top:0}
+.spec h1,.spec h2,.spec h3,.spec .logo{font-family:var(--display);font-weight:var(--dw);text-transform:var(--case);letter-spacing:var(--track);line-height:var(--hlh);margin:0}
+.spec h1{font-size:clamp(32px,6vw,var(--h1));max-width:18ch}.spec h2{font-size:var(--h2)}.spec h3{font-size:var(--h3);margin-bottom:6px}
+.spec section,.spec .nav,.spec .foot{padding:calc(28px*var(--sp)) calc(32px*var(--sp))}
+.nav{display:flex;align-items:center;gap:24px;border-bottom:var(--bwid) solid var(--border)}.nav nav{display:flex;gap:18px;margin-left:auto;color:var(--muted)}
+.hero{padding-top:calc(72px*var(--sp))!important;padding-bottom:calc(72px*var(--sp))!important}
+.eyebrow{color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
+.lede{font-size:19px;color:var(--muted);max-width:52ch;margin:18px 0 28px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:600;border-radius:var(--r);padding:calc(11px*var(--sp)) calc(20px*var(--sp));border:var(--bwid) solid transparent;cursor:pointer}
+.btn.sm{padding:6px 14px;font-size:14px}.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-secondary{background:var(--secondary);color:var(--on-secondary)}.btn-ghost{background:transparent;color:var(--text);border-color:var(--border)}
+.btn-accent{background:var(--accent);color:var(--on-accent)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.type{border-top:var(--bwid) solid var(--border);border-bottom:var(--bwid) solid var(--border)}
+.label{font:12px ui-monospace,monospace;color:var(--muted);margin:16px 0 6px}.body{max-width:65ch;margin:0}
+.diacritics{font-family:var(--display);font-size:28px;line-height:1.5;margin:14px 0 0;word-spacing:.1em}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:calc(20px*var(--sp))}
+.card{background:var(--surface);border:var(--bwid) solid var(--border);border-radius:var(--rl);overflow:hidden;box-shadow:var(--shadow)}
+.media{aspect-ratio:16/10;display:flex;align-items:flex-end;padding:12px;color:var(--muted);font-size:12px;background:repeating-linear-gradient(135deg,transparent 0 10px,color-mix(in oklab,var(--border) 45%,transparent) 10px 11px);border-bottom:var(--bwid) solid var(--border)}
+.media{position:relative}.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+body.side .nav nav{display:none}.card-body{padding:calc(18px*var(--sp))}.card-body p{margin:0 0 8px}
+.meta{font-size:13px;color:var(--muted)}.badge{background:var(--accent);color:var(--on-accent);border-radius:999px;padding:1px 8px;font-size:12px;margin-left:6px}
+.link{color:var(--primary);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.form{background:var(--surface);border:var(--bwid) solid var(--border);border-radius:var(--rl);padding:calc(24px*var(--sp));max-width:460px;display:grid;gap:14px;box-shadow:var(--shadow)}
+.form label{display:grid;gap:6px;font-size:14px;font-weight:600}.form input,.form select{font:inherit;font-weight:400;color:var(--text);background:var(--bg);border:var(--bwid) solid var(--border);border-radius:var(--r);padding:10px 12px}
+.form input:focus,.form select:focus{outline:2px solid var(--primary);outline-offset:2px}
+.form .invalid input{border-color:var(--error)}.form .invalid small{color:var(--error);font-weight:400}
+.form .check{display:flex;align-items:center;gap:8px;font-weight:400}.form .check input{accent-color:var(--primary);width:18px;height:18px}
+.big-idea{font:600 20px/1.3 ui-sans-serif,system-ui,sans-serif;margin:6px 0 8px;padding-left:12px;border-left:4px solid #111}.big-idea.missing{color:#a00;border-color:#a00}
+.refs img{height:56px;margin-right:6px;vertical-align:middle;border:1px solid #ccc}
+.system{border-collapse:collapse;margin:8px 0;font-size:13px;width:100%}.system th{text-align:left;width:90px;vertical-align:top;padding:3px 8px 3px 0;color:#555;text-transform:capitalize}.system td{padding:3px 0;border-bottom:1px solid #eee}
+.kv{padding:0!important;overflow:hidden;position:relative}
+.motifs{border-bottom:var(--bwid) solid var(--border)}
+.motif-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.motif{margin:0}.motif-stage{height:170px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border-radius:var(--r)}
+.motif figcaption{font-size:12.5px;line-height:1.4;margin-top:8px;color:var(--muted)}.motif figcaption b{color:var(--text)}
+.foot{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;border-top:var(--bwid) solid var(--border)}
+
+.dir-final{--bg:#FFFFFF;--surface:#FFFFFF;--text:#0A0A0A;--muted:#6B6B6B;--border:#E6E6E6;
+--primary:#0A0A0A;--on-primary:#FFFFFF;--secondary:#F2F2F2;--on-secondary:#0A0A0A;
+--accent:#D9251B;--on-accent:#FFFFFF;--error:#B4233C;
+--display:'Host Grotesk', Arial, sans-serif;--body:'Host Grotesk', Arial, sans-serif;--dw:400;--bw:400;
+--case:none;--track:-0.035em;--hlh:0.98;
+--r:999px;--rl:14px;--bwid:1px;--shadow:none;
+--sp:1;--h1:67.3px;--h2:37.9px;--h3:21.3px;}
+.dir-final .m-clip{position:relative;aspect-ratio:9/16;background:var(--c,#3a3a3a);overflow:hidden;border-radius:14px}
+.dir-final .m-clip::before{content:"";position:absolute;left:50%;top:31%;width:30%;aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:var(--f,rgba(0,0,0,.25))}
+.dir-final .m-clip::after{content:"";position:absolute;left:50%;bottom:-6%;width:72%;height:40%;border-radius:46% 46% 0 0;transform:translateX(-50%);background:var(--f,rgba(0,0,0,.25))}
+.dir-final .c1{--c:#C98A63}
+.dir-final .c2{--c:#27443F;--f:rgba(255,255,255,.14)}
+.dir-final .c3{--c:#B8BFC4}
+.dir-final .c4{--c:#8C3B2E;--f:rgba(0,0,0,.3)}
+.dir-final .c5{--c:#D8C7A8}
+.dir-final .c6{--c:#1E2430;--f:rgba(255,255,255,.12)}
+.dir-final .c7{--c:#6F7F5B}
+.dir-final .c8{--c:#E2D5CB}
+.dir-final .m-tag{position:absolute;left:10px;top:10px;z-index:1;font:600 10px/1 var(--mono,monospace);letter-spacing:.06em;padding:5px 7px;border-radius:999px}
+.dir-final .t{margin:0}
+.dir-final .t figcaption{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin-top:10px;font-size:14px;line-height:1.35}
+.dir-final .t figcaption b{font-weight:500;color:var(--text)}
+.dir-final .t figcaption span{color:var(--muted)}
+.dir-final .t figcaption i{grid-column:1/-1;font-style:normal;color:var(--muted)}
+.dir-final .m-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.dir-final .m-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dir-final .m-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:14px;color:var(--text);background:transparent;white-space:nowrap}
+.dir-final .m-chip em{font-style:normal;color:var(--muted)}
+.dir-final .m-chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.dir-final .m-chip.on em{color:color-mix(in oklab,var(--bg) 60%,transparent)}
+.dir-final .m-pause{margin-left:auto;font-size:14px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.dir-final .m-pause::before{content:"";width:9px;height:11px;border-left:3px solid currentColor;border-right:3px solid currentColor;box-sizing:border-box}
+.dir-final .card{border:0!important;background:transparent!important}
+.dir-final .card .media{border-radius:14px;border:0}
+.dir-final .card-body{padding:12px 0 0!important}
+.dir-final .btn{border-radius:999px}
+.dir-final .form{border-radius:20px}
+.dir-final .form input, .dir-final .form select{border-radius:12px}
+.dir-final .motif-stage{border-radius:16px}
+.dir-final{--mono:'Spline Sans Mono',monospace}
+.dir-final .m-rise{width:100%;height:100%;background:#0A0A0A;position:relative;overflow:hidden}
+.dir-final .m-rise-sheet{position:absolute;left:14px;right:14px;bottom:-10px;height:62%;background:#fff;border-radius:22px 22px 0 0;display:flex;gap:8px;padding:16px;animation:a-rise 2.4s ease-out infinite alternate}
+.dir-final .m-rise-sheet span{flex:1;background:#F2F2F2;border-radius:8px;height:70px}
+@keyframes a-rise{from{transform:translateY(55%)}to{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.dir-final .m-rise-sheet{animation:none}
+}
+.dir-final .m-mast{width:100%;height:100%;background:#0A0A0A;display:flex;align-items:flex-end;padding:18px}
+.dir-final .m-mast p{margin:0;color:#fff;font-size:34px;line-height:1;letter-spacing:-.035em}
+.dir-final .m-mast p span{color:#8E8E8E}
+.dir-final .m-mast-btn{align-items:center;justify-content:center}
+.dir-final .m-sheet-bg{width:100%;height:100%;background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;align-content:center}
+.dir-final .motif-stage{background:#F2F2F2}
+.dir-final .kv-a{background:#0A0A0A;color:#fff;padding-top:18px}
+.dir-final .kv-a-top{display:flex;align-items:center;gap:18px;padding:0 28px}
+.dir-final .kv-a-logo{font-size:22px;font-weight:500;letter-spacing:-.03em}
+.dir-final .kv-a-nav{display:flex;gap:4px;background:#1C1C1C;border-radius:999px;padding:4px;margin-left:auto}
+.dir-final .kv-a-nav span{padding:7px 14px;border-radius:999px;font-size:14px;color:#cfcfcf}
+.dir-final .kv-a-nav .on{background:#fff;color:#0A0A0A}
+.dir-final .kv-a-mast{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:end;padding:90px 28px 56px}
+.dir-final .kv-a-mast h2{color:#fff;font-size:clamp(48px,7vw,96px)!important;line-height:.95!important}
+.dir-final .kv-a-mast h2 span{color:#8E8E8E}
+.dir-final .kv-a-mast p{color:#A6A6A6;font-size:19px;line-height:1.4;margin:0;max-width:34ch}
+.dir-final .kv-a-sheet{background:#fff;color:#0A0A0A;border-radius:28px 28px 0 0;padding:26px 28px 34px;display:grid;gap:24px}
+.dir-final .nav{background:#0A0A0A;color:#fff;border-color:#0A0A0A}
+.dir-final .nav nav{color:#A6A6A6}
+.dir-final .hero{background:#0A0A0A;color:#fff;padding-bottom:110px!important}
+.dir-final .hero h1{color:#fff;max-width:13ch}
+.dir-final .hero .lede{color:#A6A6A6}
+.dir-final .hero .eyebrow{color:#8E8E8E}
+.dir-final .hero .btn-primary{background:#fff;color:#0A0A0A}
+.dir-final .hero .btn-secondary{background:#1C1C1C;color:#fff}
+.dir-final .type{background:#fff;border-radius:28px 28px 0 0;margin-top:-40px;position:relative;border:0!important}
+.dir-final .link{color:var(--text);font-weight:500}
+.dir-final .btn{font-weight:500}
+@media (max-width:900px){.dir-final .kv-a-mast{grid-template-columns:1fr}
+.dir-final .m-grid4{grid-template-columns:repeat(2,1fr)}
+}
+.dir-final .m-dot{display:inline-block;width:.42em;height:.42em;min-width:8px;min-height:8px;border-radius:50%;background:#D9251B;vertical-align:.12em}
+.dir-final .m-dot.m-outline{background:transparent;box-shadow:inset 0 0 0 1.5px #D9251B}
+.dir-final .m-on-clip{position:absolute;right:12px;top:12px;width:10px;height:10px;z-index:2;box-shadow:0 0 0 3px rgba(255,255,255,.9)}
+.dir-final .m-blink{animation:f-rec 3s steps(1) infinite}
+@keyframes f-rec{0%{opacity:0}40%{opacity:1}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dir-final .m-blink{animation:none}
+}
+.dir-final .m-tag{background:#fff;color:#0A0A0A}
+.dir-final .m-time{font:500 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.dir-final .m-chip .m-dot{margin:0}
+.dir-final .m-logo{font-size:22px;font-weight:500;letter-spacing:-.03em;color:#fff}
+.dir-final .m-logo .m-dot{width:8px;height:8px;margin-left:3px;vertical-align:.55em}
+.dir-final .m-go{display:inline-block;background:#fff;color:#0A0A0A;border-radius:999px;padding:9px 18px;font-size:15px}
+.dir-final .m-red{display:inline-flex;align-items:center;gap:8px;background:#D9251B;color:#fff;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:500}
+.dir-final .m-red .m-dot{background:#fff}
+.dir-final .m-live{display:inline-flex;align-items:center;gap:8px;font:500 13px var(--mono);color:#D0D0D0}
+.dir-final .kv-a-mast .m-live{font-size:13px;line-height:1.3}
+.dir-final .m-mast p span{color:#9A9A9A}
+.dir-final .kv-a-mast h2 span{color:#9A9A9A}
+.dir-final .kv-a-mast p{color:#D0D0D0}
+.dir-final .kv-a-nav span{color:#D0D0D0}
+.dir-final .nav .btn-ghost{background:#fff;color:#0A0A0A;border-color:#fff}
+.dir-final .nav nav{color:#D0D0D0}
+.dir-final .logo::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#D9251B;margin-left:3px;vertical-align:.5em}
+.dir-final .hero .lede{color:#D0D0D0}
+.dir-final .hero .eyebrow{color:#D0D0D0;font-family:var(--mono);text-transform:none;letter-spacing:0}
+.dir-final .hero .eyebrow::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#D9251B;margin-right:8px;vertical-align:.05em}
+.dir-final .badge{background:transparent;color:var(--text);font-family:var(--mono);font-size:12px;padding:0;text-transform:none;letter-spacing:0}
+.dir-final .badge::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#D9251B;margin-right:5px;vertical-align:.1em}
+.dir-final .card .media::before{content:"";position:absolute;right:14px;top:14px;width:10px;height:10px;border-radius:50%;background:#D9251B;box-shadow:0 0 0 3px #fff}
+.dir-final .meta{font-family:var(--mono);font-size:12px}
+.dir-final .btn-accent{color:#fff}
+</style></head>
+<body style="--n:1">
+<div class="bar"><b>Hooked · final</b><a href="#final">FINAL · Lights Down · Rec Dot</a>
+<label><input type="checkbox" id="side"> Side by side (narrow, mobile-like)</label></div>
+<div class="insp"><img src="inspiration/ref-108supply-grid.jpg" title="ref-108supply-grid.jpg"><img src="inspiration/ref-promptmotion-filters.jpg" title="ref-promptmotion-filters.jpg"><img src="inspiration/ref-promptmotion-top.jpg" title="ref-promptmotion-top.jpg"></div>
+<div class="grid"><div class="dir" id="final">
+<div class="meta-strip">
+  <h2><span class="tier">final</span>Lights Down · Rec Dot</h2>
+  <p class="big-idea">Hooked is a screening room with the camera rolling: every page opens with the lights down on a black masthead, a white sheet rises over it like a screen, and the only light the interface adds is a red recording dot that marks the moment a hook lands.</p>
+  <p>The top of each page is black: the page title huge in white with a grey second line, one paragraph in light grey, and the logo Hooked● with its red dot. Below it, a white sheet with big rounded top corners slides up and holds everything you use: the filter pills, the grid of clips, the hook detail (opened as a new sheet over the grid). The red dot is the single accent and always means &quot;this is the moment&quot;: it lights up on each clip when the hook lands, with the time under the tile (&quot;● 0:01.2&quot;); it fills when you save a hook; it sits in the active filter pill. Everything else is black, white and grey, so the clips are the only colour on screen.</p>
+  <p class="refs">From: <img src="inspiration/ref-108supply-grid.jpg" title="ref-108supply-grid.jpg"><img src="inspiration/ref-promptmotion-filters.jpg" title="ref-promptmotion-filters.jpg"></p>
+  <p class="kw"><span>lights down</span><span>rising sheet</span><span>rec dot</span><span>one red light</span><span>weight 400</span><span>the moment it hooks</span></p>
+  <table class="system"><tr><th>type</th><td>Host Grotesk at weight 400 for nearly everything, including huge titles; 500 only for buttons and tile names. Spline Sans Mono, tabular, for times and counts (&quot;● 0:01.2&quot;, &quot;212&quot;).</td></tr><tr><th>color</th><td>Black masthead (~25% of the first screen), white sheet, pure greys. Rec Red on under 1% of the screen, almost always as a dot; at most one red button per screen. Clips bring all other colour.</td></tr><tr><th>shape</th><td>Sheet: 28px top corners. Tiles 14px. Pills for nav, filters, buttons. Circles only for the dot. No borders around media, no shadows.</td></tr><tr><th>motifs</th><td>Rising sheet, black masthead, logo dot, hook-moment dot, save dot, hook-time caption, pill filter bar with dot, Pause previews.</td></tr><tr><th>imagery</th><td>9:16 clips edge to edge in their rounded tile; dot top-right while playing; caption underneath (name left, category right, hook time below).</td></tr><tr><th>motion</th><td>Sheets rise (300ms ease-out) and fall. The dot switches on at the hook time, in sync with the loop, with no fade. Pause previews stops all GIFs and leaves the dots on.</td></tr><tr><th>texture</th><td>None. Flat black, flat white.</td></tr><tr><th>layout</th><td>Masthead: title left, paragraph right, pill nav top-right. Sheet: chip bar, then a 4-column grid (2 on mobile).</td></tr></table>
+  <div class="palette">
+        <div class="prole"><h4>primary</h4><div class="pchips">
+          <div class="pchip"><i style="background:#0A0A0A"></i><b>Projection Black</b> <code>#0A0A0A</code><span>Masthead, text, primary buttons, active pill</span></div>
+        </div></div>
+        <div class="prole"><h4>secondary</h4><div class="pchips">
+          <div class="pchip"><i style="background:#F2F2F2"></i><b>Seat Grey</b> <code>#F2F2F2</code><span>Tile placeholders, secondary buttons, inputs</span></div>
+        </div></div>
+        <div class="prole"><h4>accent</h4><div class="pchips">
+          <div class="pchip"><i style="background:#D9251B"></i><b>Rec Red</b> <code>#D9251B</code><span>The dot: logo, hook moment, saved, active filter; one red button per screen max; never text</span></div>
+        </div></div>
+        <div class="prole"><h4>neutral</h4><div class="pchips">
+          <div class="pchip"><i style="background:#FFFFFF"></i><b>Screen White</b> <code>#FFFFFF</code><span>The sheet</span></div>
+          <div class="pchip"><i style="background:#6B6B6B"></i><b>House Grey</b> <code>#6B6B6B</code><span>Captions, counts, times on white</span></div>
+          <div class="pchip"><i style="background:#E6E6E6"></i><b>Aisle Line</b> <code>#E6E6E6</code><span>Pill borders, dividers</span></div>
+          <div class="pchip"><i style="background:#D0D0D0"></i><b>Lamp Grey</b> <code>#D0D0D0</code><span>Paragraph and nav on black</span></div>
+          <div class="pchip"><i style="background:#9A9A9A"></i><b>Dim Grey</b> <code>#9A9A9A</code><span>Second line of masthead titles (48px+)</span></div>
+          <div class="pchip"><i style="background:#1C1C1C"></i><b>Booth Black</b> <code>#1C1C1C</code><span>Pill nav track, secondary buttons on black</span></div>
+        </div></div>
+        <div class="prole"><h4>semantic</h4><div class="pchips">
+          <div class="pchip"><i style="background:#1D7A4D"></i><b>Success</b> <code>#1D7A4D</code><span>Copied, subscribed. Text + icon.</span></div>
+          <div class="pchip"><i style="background:#A35C00"></i><b>Warning</b> <code>#A35C00</code><span>GIF failed, slow connection. Text + icon.</span></div>
+          <div class="pchip"><i style="background:#B4233C"></i><b>Error</b> <code>#B4233C</code><span>Crimson, away from Rec Red: always icon + message, never a dot.</span></div>
+          <div class="pchip"><i style="background:#2F5E8C"></i><b>Info</b> <code>#2F5E8C</code><span>Tips.</span></div>
+        </div></div></div>
+  <div class="typefaces">
+      <div class="tf"><div class="tf-sample" style="font-family:'Host Grotesk',sans-serif">Host Grotesk <span>Ặ Ổ Ữ đ</span></div>
+      <div><b>main</b> · Google Fonts (OFL)<br>Everything: titles at 400, UI, why / when / how</div></div>
+      <div class="tf"><div class="tf-sample" style="font-family:'Spline Sans Mono',sans-serif">Spline Sans Mono <span>Ặ Ổ Ữ đ</span></div>
+      <div><b>secondary</b> · Google Fonts (OFL)<br>Hook times, counts, tiny tags; tabular figures</div></div></div>
+  <div><span class="cr " title="needs 4.5:1">text/bg 19.80</span><span class="cr " title="needs 4.5:1">muted/bg 5.33</span><span class="cr " title="needs 4.5:1">text/surface 19.80</span><span class="cr " title="needs 4.5:1">onPrimary/primary 19.80</span><span class="cr " title="needs 4.5:1">onSecondary/secondary 17.68</span><span class="cr " title="needs 3:1">onAccent/accent 4.96</span><span class="cr " title="needs 3:1">primary/bg 19.80</span><span class="cr " title="needs 1:1">border/surface 1.25</span></div>
+  <details><summary>Rationale, imagery, motion</summary>
+    <ul><li><b>Lights Down layout with the Rec Dot as the only accent</b>: User: &quot;Lights Down… combined with the rec dot design elements because that match the themes&quot;. A dark screening room and a recording light are both video; one red light in a dark room needs no second accent, so exit-sign green is dropped.</li><li><b>Rec Red #D9251B on under 1% of the screen</b>: Both references own one accent on a tiny area. Red reads as REC to every creator and gives &quot;Hooked&quot; its meaning: the moment you hook them (brief tension).</li><li><b>Host Grotesk 400, huge titles, grey second line</b>: Measured on 108.supply: one neo-grotesque at 400, hierarchy from size and grey. Diatype is paid; brief: Google Fonts only.</li><li><b>Greys on black lifted to #D0D0D0 / #9A9A9A</b>: APCA: #A6A6A6 body text on black scored Lc 54 (needs 75). #D0D0D0 scores 78, #9A9A9A 48 for large titles.</li><li><b>Error shifted to crimson #B4233C, never a dot</b>: Rec Red and a stock error red share a hue (29°). The error moves toward 15° and always uses an icon + message, so a dot only ever means &quot;the moment&quot;.</li></ul>
+    <p><b>Imagery:</b> 9:16 clip in a 14px rounded tile; caption underneath</p><p><b>Shapes:</b> Big-radius sheet, 14px tiles, pills; no borders around media, no shadows.</p><p><b>Motion:</b> Sheets rise and fall (300ms ease-out); the dot switches on at the hook time; Pause previews stops all GIFs.</p>
+    <p><b>Fonts checked:</b> fontcheck: Host Grotesk (300–800 + italics) and Spline Sans Mono pass French (Latin covers English). Google Fonts (OFL).</p>
+  </details>
+</div>
+
+<div class="spec dir-final">
+  <section class="kv"><div class="kv-a">
+    <div class="kv-a-top"><span class="m-logo">Hooked<i class="m-dot "></i></span><span class="kv-a-nav"><span class="on">Library</span><span>Categories</span><span>Saved</span></span><span class="m-go">Sign in</span></div>
+    <div class="kv-a-mast"><h2>Hooks that stop<br><span>the scroll.</span></h2><div><p class="m-live"><i class="m-dot "></i> 212 hooks, each marked where it lands</p><p style="margin-top:14px">Proven video openings for Reels, TikTok and Shorts. Watch each one, then learn why it works, when to use it and how to make your own.</p></div></div>
+    <div class="kv-a-sheet">
+      <div class="m-chips"><span class="m-chip on"><i class="m-dot "></i> All <em>212</em></span><span class="m-chip">Questions <em>34</em></span><span class="m-chip">Pattern interrupts <em>29</em></span><span class="m-chip">Bold claims <em>31</em></span><span class="m-chip">Stories <em>27</em></span><span class="m-pause">Pause previews</span></div>
+      <div class="m-grid4"><figure class="t"><div class="m-clip c1"><i class="m-dot m-blink m-on-clip"></i><span class="m-tag">NEW</span></div><figcaption><b>The impossible question</b><span>Question</span><i class="m-time"><i class="m-dot "></i> 0:01.2</i></figcaption></figure><figure class="t"><div class="m-clip c2"></div><figcaption><b>Start mid-sentence</b><span>Pattern interrupt</span><i class="m-time"><i class="m-dot m-outline"></i> 0:00.4</i></figcaption></figure><figure class="t"><div class="m-clip c4"></div><figcaption><b>The bold number</b><span>Bold claim</span><i class="m-time"><i class="m-dot m-outline"></i> 0:00.9</i></figcaption></figure><figure class="t"><div class="m-clip c5"></div><figcaption><b>"I was wrong about…"</b><span>Contrarian</span><i class="m-time"><i class="m-dot "></i> 0:01.8</i></figcaption></figure></div>
+    </div>
+  </div></section>
+  <header class="nav"><strong class="logo">Hooked</strong><nav><a>Library</a><a>Categories</a><a>Saved</a></nav><button class="btn btn-ghost sm">Sign in</button></header>
+  
+  <section class="motifs">
+    <p class="label">Motifs and design elements</p>
+    <div class="motif-grid">
+      <figure class="motif"><div class="motif-stage"><div class="m-rise"><div class="m-rise-sheet"><span></span><span></span><span></span></div></div></div>
+      <figcaption><b>Rising sheet</b> · White sheet, 28px top corners, sliding up over the black masthead.<br><i>Used for:</i> Library, category pages, hook detail (a new sheet over the grid).</figcaption></figure>
+      <figure class="motif"><div class="motif-stage"><div class="m-mast"><p>Questions<br><span>34 hooks</span></p></div></div>
+      <figcaption><b>Black masthead</b> · Huge white title, grey second line, light grey paragraph, live count with the dot.<br><i>Used for:</i> Top of every page.</figcaption></figure>
+      <figure class="motif"><div class="motif-stage"><div class="m-mast m-mast-btn"><span class="m-logo">Hooked<i class="m-dot "></i></span></div></div>
+      <figcaption><b>Logo dot</b> · The wordmark ends in the rec dot.<br><i>Used for:</i> Logo, favicon (the dot alone), loading state.</figcaption></figure>
+      <figure class="motif"><div class="motif-stage"><div style="width:92px"><div class="m-clip c3"><i class="m-dot m-blink m-on-clip"></i></div></div></div>
+      <figcaption><b>Hook-moment dot</b> · Red dot top-right on a playing clip, on at the hook time.<br><i>Used for:</i> Every preview on the grid and the detail video.</figcaption></figure>
+      <figure class="motif"><div class="motif-stage"><div class="m-chips m-sheet-bg"><span class="m-chip"><i class="m-dot m-outline"></i> Save</span><span class="m-red"><i class="m-dot "></i> Save hook</span></div></div>
+      <figcaption><b>Save dot</b> · Outline = not saved, filled = saved.<br><i>Used for:</i> Save on tiles and detail; the one red button is &quot;● Save hook&quot;.</figcaption></figure>
+      <figure class="motif"><div class="motif-stage"><div class="m-chips m-sheet-bg"><span class="m-chip on"><i class="m-dot "></i> Questions <em>34</em></span><span class="m-time"><i class="m-dot "></i> 0:01.2 / 0:03.0</span><span class="m-pause">Pause previews</span></div></div>
+      <figcaption><b>Hook-time caption + filter dot</b> · Mono tabular time under tiles; dot in the active pill.<br><i>Used for:</i> Grid captions; category filter.</figcaption></figure>
+    </div>
+  </section>
+  <section class="hero">
+    <p class="eyebrow">212 hooks · 8 categories</p>
+    <h1>Hooks that stop the scroll.</h1>
+    <p class="lede">A library of proven video openings for Reels, TikTok and Shorts. Watch each hook, then learn why it works, when to use it and how to make your own.</p>
+    <div class="row"><button class="btn btn-primary">Browse hooks</button><button class="btn btn-secondary">See categories</button></div>
+  </section>
+  <section class="type">
+    <p class="label">Display / Host Grotesk</p>
+    <h2>The first three seconds decide everything.</h2>
+    <p class="label">Body / Host Grotesk</p>
+    <p class="body">A question hook works because the viewer's brain wants to close the gap. Ask something they can't answer yet, but care about, and they'll stay to hear it. Use it when your video gives a clear payoff in the first half. Open on a face, not a logo. Say the question in under two seconds, then pause before you answer.</p>
+    <p class="diacritics">“Wait—don’t scroll.” 0:00–0:03 · 1,284 saves · #014 · ½ &amp; ? !</p>
+  </section>
+  <section class="cards">
+    <article class="card">
+      <div class="media"><span>9:16 clip in a 14px rounded tile; caption underneath</span></div>
+      <div class="card-body"><p class="meta">Question · 0:03 <span class="badge">New</span></p><h3>The impossible question</h3><p>Ask what your viewer has always wondered, then make them wait one beat for the answer.</p><a class="link">See how it works →</a></div>
+    </article><article class="card">
+      <div class="media"><span>Big-radius sheet, 14px tiles, pills; no borders around media, no shadows.</span></div>
+      <div class="card-body"><p class="meta">Pattern interrupt · 0:02</p><h3>Start mid-sentence</h3><p>Cut in halfway through a thought so the viewer feels they missed something.</p><a class="link">See how it works →</a></div>
+    </article>
+  </section>
+  <section class="form-wrap">
+    <form class="form" onsubmit="return false">
+      <h3>Get five new hooks every Monday</h3>
+      <label>Email<input type="email" placeholder="you@studio.com"></label>
+      <label>Where you post most<select><option>TikTok</option><option>Instagram Reels</option><option>YouTube Shorts</option><option>All of them</option></select></label>
+      <label class="invalid">Name<input value="x" aria-invalid="true"><small>That looks too short. Use the name you go by.</small></label>
+      <label class="check"><input type="checkbox" checked> Send me the weekly hooks email</label>
+      <div class="row"><button class="btn btn-primary">Subscribe</button><button class="btn btn-primary" disabled>Subscribe</button><button class="btn btn-accent">Save hook</button></div>
+    </form>
+  </section>
+  <footer class="foot"><span>Hooked</span><span>© 2026 Hooked</span></footer>
+</div>
+</div></div>
+<script>document.getElementById('side').onchange=e=>document.body.classList.toggle('side',e.target.checked)</script>
+</body></html>
