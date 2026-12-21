@@ -132,8 +132,8 @@ screen mock-ups), [`homepage/`](homepage/) (static homepage build).
 | `web/lib/catalogue/` | Hook and transition data (to be replaced by the CMS) |
 | `web/components/library/` | Grid, tiles, filters, player, detail page, save toggle |
 | `art-direction/` | Art direction document, palette, final visual sheet |
-| `design/` | Design system file, tokens, mock-ups |
-| `homepage/` | Static HTML version of the marketing homepage |
+| `design/` | Design system file, tokens, mock-ups (local only, not in the repo) |
+| `homepage/` | Static HTML version of the marketing homepage (local only, not in the repo) |
 
 ## Run locally
 
