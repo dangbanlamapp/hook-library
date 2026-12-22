@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { EntryVideo } from "@/lib/library";
 import s from "./detail.module.css";
 
 // The detail page's player: the full clip, playing silently on a loop as the sheet opens (browsers only allow
-// silent autoplay). "Tap for sound" turns the sound on. The bar under it marks the moment the hook lands.
+// silent autoplay). "Tap for sound" turns the sound on. The bar along the bottom marks the moment the hook lands,
+// and can be clicked or dragged to see any part of the clip.
 export default function HookPlayer({ video, lands, name }: { video: EntryVideo; lands: string; name: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
+  const thumb = useRef<HTMLSpanElement>(null);
+  const slider = useRef<HTMLDivElement>(null);
+  const resume = useRef(false); // was it playing when the drag started?
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -18,7 +22,13 @@ export default function HookPlayer({ video, lands, name }: { video: EntryVideo; 
     let raf = 0;
     const tick = () => {
       const el = ref.current;
-      if (el && bar.current && el.duration) bar.current.style.transform = `scaleX(${el.currentTime / el.duration})`;
+      if (el && el.duration) {
+        const done = el.currentTime / el.duration;
+        if (bar.current) bar.current.style.transform = `scaleX(${done})`;
+        if (thumb.current) thumb.current.style.left = `${done * 100}%`;
+        slider.current?.setAttribute("aria-valuenow", el.currentTime.toFixed(1));
+        slider.current?.setAttribute("aria-valuetext", `${el.currentTime.toFixed(1)} of ${el.duration.toFixed(1)} seconds`);
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -50,6 +60,42 @@ export default function HookPlayer({ video, lands, name }: { video: EntryVideo; 
     else el.pause();
   }
 
+  function seek(seconds: number) {
+    const el = ref.current;
+    if (!el || !el.duration) return;
+    // Just short of the end: the very end would loop round to the start.
+    el.currentTime = Math.min(Math.max(seconds, 0), el.duration - 0.01);
+  }
+
+  function seekTo(e: PointerEvent<HTMLDivElement>) {
+    const { left, width } = e.currentTarget.getBoundingClientRect();
+    seek(((e.clientX - left) / width) * (ref.current?.duration || 0));
+  }
+
+  // The clip holds still while dragging, then carries on if it was playing.
+  function startDrag(e: PointerEvent<HTMLDivElement>) {
+    const el = ref.current;
+    if (!el || e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    resume.current = !el.paused;
+    el.pause();
+    seekTo(e);
+  }
+
+  function endDrag() {
+    if (resume.current) ref.current?.play().catch(() => {});
+    resume.current = false;
+  }
+
+  function stepThrough(e: KeyboardEvent) {
+    const el = ref.current;
+    if (!el) return;
+    const to = { ArrowLeft: el.currentTime - 0.5, ArrowRight: el.currentTime + 0.5, Home: 0, End: el.duration }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    seek(to);
+  }
+
   const landsAt = toSeconds(lands);
 
   return (
@@ -78,10 +124,26 @@ export default function HookPlayer({ video, lands, name }: { video: EntryVideo; 
         {playing ? <PauseIcon /> : <PlayIcon />}
       </button>
 
-      <span className={s.progress} aria-hidden="true">
-        <span ref={bar} className={s.progressFill} />
-        {duration > 0 && <span className={s.landsMark} style={{ left: `${(landsAt / duration) * 100}%` }} />}
-      </span>
+      <div
+        ref={slider}
+        className={s.scrub}
+        role="slider"
+        tabIndex={0}
+        aria-label="Seek"
+        aria-valuemin={0}
+        aria-valuenow={0}
+        aria-valuemax={Number(duration.toFixed(1))}
+        onPointerDown={startDrag}
+        onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && seekTo(e)}
+        onLostPointerCapture={endDrag}
+        onKeyDown={stepThrough}
+      >
+        <span className={s.progress} aria-hidden="true">
+          <span ref={bar} className={s.progressFill} />
+          {duration > 0 && <span className={s.landsMark} style={{ left: `${(landsAt / duration) * 100}%` }} />}
+          <span ref={thumb} className={s.thumb} />
+        </span>
+      </div>
     </>
   );
 }

@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import { allEntries, savedKey } from "@/lib/library";
 
 // Which hooks and transitions the visitor has saved, keyed by savedKey() ("hook:<slug>", "transition:<slug>").
-// Starts from the catalogue's defaults; the visitor's own choices are kept in localStorage, so tiles and the
+// Two entries start out saved; the visitor's own choices are kept in localStorage, so tiles and the
 // detail page agree across pages.
 const KEY = "hooked:saved";
 const listeners = new Set<() => void>();
-const defaults: Record<string, boolean> = Object.fromEntries(allEntries().map((e) => [savedKey(e), !!e.saved]));
+const defaults: Record<string, boolean> = {
+  "hook:ask-the-question": true,
+  "transition:hand-over-the-lens": true,
+};
 
 let cache: Record<string, boolean> | null = null;
 

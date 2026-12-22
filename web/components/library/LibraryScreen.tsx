@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  collections, entriesOf, hasTag, isCategory, kinds, libraryHref, MORE_STEP, PAGE_SIZE, readTag, tagFilterLabel,
-  type ActiveTag, type Kind,
+  collections, hasTag, isCategory, kinds, libraryHref, MORE_STEP, PAGE_SIZE, readTag, tagFilterLabel,
+  type ActiveTag, type Entry, type Kind,
 } from "@/lib/library";
+import { peekPlace, savePlace, takePlace } from "@/lib/libraryPlace";
 import EntryTile from "./EntryTile";
 import s from "./library.module.css";
 
@@ -14,17 +15,30 @@ import s from "./library.module.css";
 type Filter = string;
 
 // "01 Library · All" (desktop) and "06 Library · Mobile" from design/hooked-design-system.figcraft. One screen per
-// collection (/, /transitions): the masthead and the category filters are the collection's own.
-export default function LibraryScreen({ kind }: { kind: Kind }) {
+// collection (/, /transitions): the collection switch, then the collection's own category filters and grid.
+export default function LibraryScreen({ kind, entries, totals }: {
+  kind: Kind;
+  entries: Entry[];
+  totals: Record<Kind, number>; // entries in each collection, for the switch
+}) {
   const c = collections[kind];
-  const entries = entriesOf(kind);
   const params = useSearchParams();
   const initial = params.get("category");
   const [filter, setFilter] = useState<Filter>(isCategory(kind, initial) ? initial : "All");
   // An objective or industry from a detail page's pills (?objective=, ?industry=). It narrows every category.
-  const [tag, setTag] = useState<ActiveTag | null>(() => readTag(kind, params));
-  const [shown, setShown] = useState(PAGE_SIZE);
+  const [tag, setTag] = useState<ActiveTag | null>(() => readTag(entries, params));
+  const [shown, setShown] = useState(() => peekPlace(kind)?.shown ?? PAGE_SIZE);
   const [paused, setPaused] = useState(false);
+
+  // Next keeps this page's state while an entry is open, so a link back with another filter ("See all", an
+  // objective or industry pill) arrives as a new address, not a new page. Follow it.
+  const query = params.toString();
+  const [seenQuery, setSeenQuery] = useState(query);
+  if (query !== seenQuery) {
+    setSeenQuery(query);
+    setFilter(isCategory(kind, initial) ? initial : "All");
+    setTag(readTag(entries, params));
+  }
 
   const tagged = useMemo(() => entries.filter((e) => hasTag(e, tag)), [entries, tag]);
   const counts = useMemo(() => {
@@ -36,6 +50,28 @@ export default function LibraryScreen({ kind }: { kind: Kind }) {
   const list = filter === "All" ? tagged : tagged.filter((e) => e.category === filter);
   const visible = list.slice(0, shown);
   const more = Math.min(MORE_STEP, list.length - visible.length);
+
+  // Closing an entry comes back to where it was opened. Before paint, so the sheet drops to reveal that spot.
+  // Next usually keeps this page (its filter and tiles) hidden behind the entry; if it was dropped, `shown` above
+  // starts from the saved place instead.
+  useLayoutEffect(() => {
+    const place = takePlace(kind);
+    if (!place) return;
+    window.scrollTo({ top: place.y, behavior: "instant" });
+    // The nav may be off screen again; then it slides away with the sheet (app/styles/transitions.css).
+    const nav = document.querySelector("[data-library-topbar]");
+    document.documentElement.toggleAttribute("data-nav-away", !!nav && nav.getBoundingClientRect().bottom <= 0);
+  }, [kind]);
+
+  function rememberPlace(e: MouseEvent) {
+    if (!(e.target as Element).closest("a")) return;
+    savePlace(kind, {
+      href: libraryHref(kind, filter === "All" ? null : filter, tag),
+      y: window.scrollY,
+      shown,
+      category: filter === "All" ? null : filter,
+    });
+  }
 
   function pick(f: Filter) {
     setFilter(f);
@@ -65,12 +101,14 @@ export default function LibraryScreen({ kind }: { kind: Kind }) {
     // The ink ground and the top nav come from app/(library)/layout.tsx.
     <div>
       <header className={s.masthead}>
-        {/* "B · Segmented switch above the headline" (design/hooked-design-system.figcraft, page "Collection
+        {/* An internal tool: no visible heading, but screen readers still get the page's name. */}
+        <h1 className={s.visuallyHidden}>{c.label}</h1>
+        {/* The segmented switch (design/hooked-design-system.figcraft, page "Collection
             switcher"). Each segment links to its collection; the current one is white with the red dot. */}
         <nav className={s.switch} aria-label="Collections">
           {kinds.map((k) => {
             const on = k === kind;
-            const n = entriesOf(k).length;
+            const n = totals[k];
             return (
               <Link
                 key={k}
@@ -93,17 +131,6 @@ export default function LibraryScreen({ kind }: { kind: Kind }) {
             );
           })}
         </nav>
-        <div className={s.hero}>
-          <h1 className={s.title}>
-            {c.titleLines[0]}
-            <br />
-            <span className={s.titleMuted}>{c.titleLines[1]}</span>
-          </h1>
-          <div className={s.intro}>
-            <p className={s.count}><span className={s.dot} aria-hidden="true" />{c.countLine(entries.length)}</p>
-            <p className={s.lead}>{c.lead}</p>
-          </div>
-        </div>
       </header>
 
       <main className={s.sheet}>
@@ -143,9 +170,9 @@ export default function LibraryScreen({ kind }: { kind: Kind }) {
           {pause}
         </div>
 
-        <ul className={s.grid}>
+        <ul className={s.grid} onClickCapture={rememberPlace}>
           {visible.map((h) => (
-            <li key={h.name}>
+            <li key={h.slug}>
               <EntryTile entry={h} paused={paused} />
             </li>
           ))}

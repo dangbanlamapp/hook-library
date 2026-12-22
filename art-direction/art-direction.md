@@ -1,5 +1,9 @@
 # Art direction: Hooked
 
+> **Update, December 2026: Hooked is now an internal tool.** The library's masthead holds only the top nav and
+> the Hooks / Transitions switch. Ignore the parts below that ask for a huge page title, a grey second line, an
+> intro paragraph or a live count there. Colours, type, the white sheet and the red dot still apply.
+
 > **Direction picked:** round 2, A · Lights Down. **Change requested:** "combine it with the rec dot design
 > elements because that match the themes". The recording dot from B · Rec Dot becomes the only accent, which
 > replaces Lights Down's exit-sign green. Visual sheet: `final.html`. Colours: `palette.json`.

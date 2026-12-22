@@ -1,8 +1,8 @@
 /* Library <-> hook: the hook opens as a bottom sheet under the library's top nav.
-   sheet-open  (a hook tile, also "More like this"): the page below the nav dims, and the hook's white sheet
+   sheet-open  (a hook tile, also "More like this"): the page below the nav fades to black, and the hook's white sheet
                slides up from the bottom edge to just under the nav.
    sheet-close (back links, the nav's "Library", "See all"): the sheet drops off the bottom edge and the library
-               brightens again.
+               fades back in.
    The top nav (.topbarWrap, app/(library)/layout.tsx) stays where it is throughout.
    The types come from <Link transitionTypes>; the <ViewTransition>s in components/library/CollectionPage.tsx and
    components/library/EntryDetail.tsx turn them into the classes below.
@@ -22,13 +22,26 @@
 html:active-view-transition-type(sheet-open, sheet-close)::view-transition { background: #0a0a0a; }
 html:active-view-transition-type(sheet-open, sheet-close)::view-transition-group(root) { display: none; }
 
-/* ---- the top nav: on top of everything and not moving. If the library was scrolled past it, it is simply
-   back in place, not sliding down. ---- */
+/* ---- the top nav: on top of everything and not moving. If the library was scrolled past it (data-nav-away,
+   set on click by LibraryTopbar.tsx), it slides in from the top edge with the sheet instead of popping in. ---- */
 ::view-transition-group(library-topbar) { z-index: 3; animation: none; }
 ::view-transition-old(library-topbar) { display: none; }
 ::view-transition-new(library-topbar) { animation: none; }
+html[data-nav-away]:active-view-transition-type(sheet-open)::view-transition-new(library-topbar) {
+  animation: nav-drop var(--sheet-in) var(--sheet-ease-in) both;
+}
 
-/* ---- the page behind the sheet: the library, or the hook being replaced ---- */
+/* Closing back into a scrolled library: the nav lifts off the top edge. On the group, because the browser has
+   already placed that where the nav ends up, off screen. */
+html[data-nav-away]:active-view-transition-type(sheet-close)::view-transition-group(library-topbar) {
+  animation: nav-drop var(--sheet-out) var(--sheet-ease-in) both reverse;
+}
+html[data-nav-away]:active-view-transition-type(sheet-close)::view-transition-old(library-topbar) { display: block; animation: none; }
+html[data-nav-away]:active-view-transition-type(sheet-close)::view-transition-new(library-topbar) { display: none; }
+
+/* ---- the page behind the sheet: the library, or the hook being replaced. It must be fully gone when the sheet
+   lands: the hook's page has only ink behind its sheet, so anything still showing above the sheet would vanish in
+   one frame. Opacity, not filter: the snapshot is the whole library, and a filter repaints all of it each frame. ---- */
 ::view-transition-old(.sheet-recede) { animation: sheet-dim var(--sheet-in) var(--sheet-ease-in) both; }
 ::view-transition-new(.sheet-return) { animation: sheet-dim var(--sheet-out) var(--sheet-ease-in) both reverse; }
 ::view-transition-group(.sheet-recede),
@@ -49,8 +62,12 @@ html:active-view-transition-type(sheet-open, sheet-close)::view-transition-group
   to   { transform: translateY(0); }
 }
 @keyframes sheet-dim {
-  from { filter: brightness(1); }
-  to   { filter: brightness(.45); }
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes nav-drop {
+  from { transform: translateY(-100%); }
+  to   { transform: translateY(0); }
 }
 @keyframes sheet-fade {
   from { opacity: 0; }
@@ -61,4 +78,10 @@ html:active-view-transition-type(sheet-open, sheet-close)::view-transition-group
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-new(.sheet-up) { animation: sheet-fade 160ms ease-out both; }
   ::view-transition-old(.sheet-down) { animation: sheet-fade 160ms ease-in both reverse; }
+  ::view-transition-old(.sheet-recede) { animation-duration: 160ms; }
+  ::view-transition-new(.sheet-return) { animation-duration: 160ms; }
+  html[data-nav-away]:active-view-transition-type(sheet-open)::view-transition-new(library-topbar) {
+    animation: sheet-fade 160ms ease-out both;
+  }
+  html[data-nav-away]:active-view-transition-type(sheet-close)::view-transition-group(library-topbar) { animation: none; }
 }

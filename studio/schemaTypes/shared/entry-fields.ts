@@ -1,0 +1,91 @@
+import { defineArrayMember, defineField } from "sanity";
+import { industries, objectives, onCamera } from "./options";
+import { checkTimecode } from "./timecode";
+
+export const entryGroups = [
+  { name: "clip", title: "Clip", default: true },
+  { name: "explain", title: "Why and when" },
+  { name: "make", title: "How to make it" },
+  { name: "tags", title: "Tags" },
+];
+
+// Everything a hook and a transition have in common.
+export function entryFields({ categories, atTitle }: { categories: string[]; atTitle: string }) {
+  return [
+    defineField({ name: "name", type: "string", group: "clip", validation: (r) => r.required() }),
+    defineField({
+      name: "slug", type: "slug", group: "clip", description: "The page address. Press Generate.",
+      options: { source: "name" }, validation: (r) => r.required(),
+    }),
+    defineField({
+      name: "category", type: "string", group: "clip",
+      options: { list: categories, layout: "radio" }, validation: (r) => r.required(),
+    }),
+    defineField({
+      name: "video", type: "mux.video", group: "clip", description: "The full vertical clip, with sound. The website does not show these uploads yet.",
+    }),
+    defineField({
+      name: "photo", title: "Stand-in photo", type: "image", group: "clip",
+      description: "Vertical photo, shown while the entry has no video.",
+      validation: (r) =>
+        r.custom((photo, { document }) => !!photo?.asset || !!document?.video || "Add a photo until the entry has a video"),
+    }),
+    defineField({
+      name: "at", title: atTitle, type: "string", group: "clip", description: "Time in the clip, for example 0:01.2",
+      validation: (r) => r.required().custom(checkTimecode),
+    }),
+
+    defineField({ name: "why", title: "Why it works", type: "text", rows: 4, group: "explain", validation: (r) => r.required() }),
+    defineField({ name: "when", title: "When to use it", type: "text", rows: 4, group: "explain", validation: (r) => r.required() }),
+
+    defineField({
+      name: "howIntro", title: "Intro", type: "string", group: "make",
+      description: "One line above the storyboard or steps. Optional.",
+    }),
+    defineField({
+      name: "storyboard", type: "array", group: "make", of: [defineArrayMember({ type: "shot" })],
+      description: "One card per shot. When this is filled in, the steps below are not used.",
+      validation: (r) =>
+        r.custom((shots, { document }) => {
+          const steps = document?.steps as unknown[] | undefined;
+          return !!shots?.length || !!steps?.length || "Add a storyboard, or a list of steps below";
+        }),
+    }),
+    defineField({
+      name: "steps", type: "array", group: "make", of: [defineArrayMember({ type: "string" })],
+      description: "Only without a storyboard. Start each step with “Film:” or “Edit:”.",
+      hidden: ({ document, value }) => !value?.length && !!(document?.storyboard as unknown[] | undefined)?.length,
+      validation: (r) =>
+        r.custom((steps?: string[]) =>
+          !steps || steps.every((s) => /^(Film|Edit): /.test(s ?? "")) || "Start each step with “Film: ” or “Edit: ”"),
+    }),
+
+    defineField({
+      name: "objectives", type: "array", group: "tags", of: [defineArrayMember({ type: "string" })],
+      options: { list: objectives }, validation: (r) => r.unique(),
+    }),
+    defineField({
+      name: "industries", type: "array", group: "tags", of: [defineArrayMember({ type: "string" })],
+      options: { list: industries }, validation: (r) => r.unique(),
+    }),
+    defineField({
+      name: "effort", type: "object", group: "tags",
+      fields: [
+        defineField({
+          name: "level", type: "number",
+          options: { list: [{ title: "Easy", value: 1 }, { title: "Medium", value: 2 }, { title: "Hard", value: 3 }], layout: "radio" },
+        }),
+        defineField({
+          name: "notes", type: "array", of: [defineArrayMember({ type: "string" })],
+          options: { layout: "tags" }, description: "For example: Phone only, One take",
+        }),
+      ],
+    }),
+    defineField({
+      name: "onCamera", title: "On camera", type: "array", group: "tags", of: [defineArrayMember({ type: "string" })],
+      options: { list: onCamera }, validation: (r) => r.unique(),
+    }),
+  ];
+}
+
+export const entryPreview = { select: { title: "name", subtitle: "category", media: "photo" } };
