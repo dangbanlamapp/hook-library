@@ -53,7 +53,7 @@
   font: 400 14px/1.2 var(--font-text); color: var(--lamp); text-decoration: none; white-space: nowrap;
 }
 .navItem[aria-disabled="true"] { cursor: default; }
-a.navItem:hover { color: var(--paper); }
+@media (hover: hover) { a.navItem:hover { color: var(--paper); } }
 .navItemOn, a.navItemOn:hover { background: var(--paper); color: var(--ink); }
 
 .menu { display: none; position: relative; }
@@ -150,7 +150,7 @@ a.navItem:hover { color: var(--paper); }
 
 .tile { position: relative; display: grid; gap: 10px; }
 .clip :is(img, video) { transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
-.tile:hover .clip :is(img, video) { transform: scale(1.03); }
+@media (hover: hover) { .tile:hover .clip :is(img, video) { transform: scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .tile:hover .clip :is(img, video) { transform: none; } }
 
 /* The name's link covers the whole card; the save button sits above it. */
@@ -165,6 +165,12 @@ a.navItem:hover { color: var(--paper); }
 }
 .clip :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; }
 
+/* A hairline just inside the edge, so a pale clip still ends cleanly on the white sheet. */
+.clip::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px;
+}
+
 /* "The hook lands here": shown only while the clip is hovered or the card has focus. */
 .momentDot {
   position: absolute; top: 12px; right: 12px;
@@ -173,7 +179,8 @@ a.navItem:hover { color: var(--paper); }
   opacity: 0; transform: scale(.6);
   transition: opacity .15s ease, transform .15s ease;
 }
-.clip:hover .momentDot, .tile:hover .momentDot, .tile:focus-within .momentDot { opacity: 1; transform: none; }
+.tile:focus-within .momentDot { opacity: 1; transform: none; }
+@media (hover: hover) { .clip:hover .momentDot, .tile:hover .momentDot { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .momentDot { transition: none; transform: none; } }
 
 /* Save: a bookmark on the clip, bottom right. Filled ink when saved. */
@@ -186,7 +193,7 @@ a.navItem:hover { color: var(--paper); }
   transition: background-color .15s ease, transform .15s ease;
 }
 .save svg { width: 16px; height: 16px; fill: none; stroke: currentColor; }
-.save:hover { background: var(--paper); transform: scale(1.06); }
+@media (hover: hover) { .save:hover { background: var(--paper); transform: scale(1.06); } }
 .save[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .save[aria-pressed="true"] svg { fill: currentColor; }
 .save:focus-visible { outline: 2px solid var(--rec); outline-offset: 2px; }

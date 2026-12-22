@@ -36,7 +36,7 @@ export default function TagLinks({ tags, limit, label }: { tags: Tag[]; limit?: 
 function ArrowOut() {
   return (
     <svg viewBox="0 0 12 12" aria-hidden="true">
-      <path d="M3.5 8.5l5-5M4 3.5h4.5V8" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3.5 8.5l5-5M4 3.5h4.5V8" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

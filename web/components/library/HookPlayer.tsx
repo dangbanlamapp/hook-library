@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { EntryVideo } from "@/lib/library";
+import { toSeconds } from "@/lib/timecode";
 import s from "./detail.module.css";
 
 // The detail page's player: the full clip, playing silently on a loop as the sheet opens (browsers only allow
@@ -103,7 +104,6 @@ export default function HookPlayer({ video, lands, name }: { video: EntryVideo; 
       <video
         ref={ref}
         src={video.src}
-        poster={video.poster}
         muted
         loop
         playsInline
@@ -148,17 +148,11 @@ export default function HookPlayer({ video, lands, name }: { video: EntryVideo; 
   );
 }
 
-// "m:ss.t" to seconds.
-function toSeconds(t: string) {
-  const [m, sec] = t.split(":");
-  return Number(m) * 60 + Number(sec);
-}
-
 function SpeakerOff() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true">
       <path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor" />
-      <path d="M13.5 8l4 4m0-4l-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+      <path d="M13.5 8l4 4m0-4l-4 4" stroke="currentColor" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
@@ -167,7 +161,7 @@ function SpeakerOn() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true">
       <path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor" />
-      <path d="M13 7.2a4 4 0 010 5.6M15.3 5a7 7 0 010 10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+      <path d="M13 7.2a4 4 0 010 5.6M15.3 5a7 7 0 010 10" stroke="currentColor" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
@@ -175,7 +169,8 @@ function SpeakerOn() {
 function PlayIcon() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M6 4.5v11l9-5.5z" fill="currentColor" />
+      {/* A little right of centre: a triangle looks centred on its weight, not its box. */}
+      <path d="M7 4.5v11l9-5.5z" fill="currentColor" />
     </svg>
   );
 }

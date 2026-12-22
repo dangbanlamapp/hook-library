@@ -16,7 +16,7 @@ export default function EntryTile({ entry: hook, paused = false }: { entry: Entr
     <article className={s.tile}>
       <div className={s.clip}>
         {hook.video ? (
-          <PreviewLoop video={hook.video} paused={paused} />
+          <PreviewLoop video={hook.video} at={hook.at} paused={paused} />
         ) : hook.photo && (
           <img
             src={entryPhotoSrc(hook.photo)}

@@ -1,28 +1,20 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { defaultIntro, kinds, type Entry, type EntryVideo, type Kind } from "./library";
+import { defaultIntro, kinds, type Entry, type Kind } from "./library";
 
 // Reads the library from Sanity: published hooks and transitions, newest first. Editors change them in studio/.
 // The project ID and dataset match studio/project.ts; the dataset is public, so no token is needed.
 // Not the CDN address (apicdn), which can lag behind an edit.
-const ENDPOINT = "https://2npfx3wm.api.sanity.io/v2026-02-01/data/query/production";
+const ENDPOINT = "https://lezfin41.api.sanity.io/v2026-02-01/data/query/production";
 
 const QUERY = `*[_type in ["hook", "transition"] && defined(slug.current)] | order(_createdAt desc) {
   "kind": _type, "slug": slug.current, name, category, at, why, when, howIntro, steps,
   storyboard[]{ title, from, to, say, onScreen, film, edit, sketch, caption, lands },
   objectives, industries, effort{ level, notes }, onCamera,
   "pairsWith": pairsWith[]->slug.current,
+  "video": video.asset->{ "src": url },
   "photo": photo.asset->{ url, "width": metadata.dimensions.width, "height": metadata.dimensions.height }
 }`;
-
-// PROTOTYPE: the one real clip still ships with the site. Remove once videos come from Mux.
-const localVideos: Record<string, EntryVideo> = {
-  "hook:ask-the-question": {
-    src: "/assets/video/ask-the-question.mp4",
-    preview: "/assets/video/ask-the-question-preview.mp4",
-    poster: "/assets/video/ask-the-question-poster.webp",
-  },
-};
 
 // Sanity sends empty fields as null. The pages expect them, and empty lists, to be missing.
 function dropEmpty(value: unknown): unknown {
@@ -43,7 +35,6 @@ function toEntry(raw: unknown): Entry {
     ...e,
     howIntro: e.howIntro ?? defaultIntro(e.steps ?? []),
     effort: e.effort?.level ? { level: e.effort.level, notes: e.effort.notes ?? [] } : undefined,
-    video: localVideos[`${e.kind}:${e.slug}`],
   };
 }
 
