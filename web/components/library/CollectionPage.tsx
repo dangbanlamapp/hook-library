@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense, ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import { collections, entriesOf, getEntry, type Kind } from "@/lib/library";
+import { countsByKind, entriesOf, getEntry, relatedTo } from "@/lib/content";
+import { collections, type Kind } from "@/lib/library";
 import LibraryScreen from "./LibraryScreen";
 import EntryDetail from "./EntryDetail";
 
@@ -12,7 +13,8 @@ export function collectionMetadata(kind: Kind): Metadata {
   return { title: `${c.label}: Hooked`, description: c.metaDescription };
 }
 
-export function CollectionPage({ kind }: { kind: Kind }) {
+export async function CollectionPage({ kind }: { kind: Kind }) {
+  const [entries, totals] = await Promise.all([entriesOf(kind), countsByKind()]);
   // LibraryScreen reads ?category= from the address.
   return (
     // Sinks back as an entry's detail sheet rises over it, and comes forward when the sheet closes
@@ -23,18 +25,18 @@ export function CollectionPage({ kind }: { kind: Kind }) {
       default="none"
     >
       <Suspense>
-        <LibraryScreen kind={kind} />
+        <LibraryScreen kind={kind} entries={entries} totals={totals} />
       </Suspense>
     </ViewTransition>
   );
 }
 
-export function entryParams(kind: Kind) {
-  return entriesOf(kind).map((e) => ({ slug: e.slug }));
+export async function entryParams(kind: Kind) {
+  return (await entriesOf(kind)).map((e) => ({ slug: e.slug }));
 }
 
-export function entryMetadata(kind: Kind, slug: string): Metadata {
-  const e = getEntry(kind, slug);
+export async function entryMetadata(kind: Kind, slug: string): Promise<Metadata> {
+  const e = await getEntry(kind, slug);
   if (!e) return {};
   const c = collections[kind];
   return {
@@ -43,8 +45,8 @@ export function entryMetadata(kind: Kind, slug: string): Metadata {
   };
 }
 
-export function EntryPage({ kind, slug }: { kind: Kind; slug: string }) {
-  const e = getEntry(kind, slug);
+export async function EntryPage({ kind, slug }: { kind: Kind; slug: string }) {
+  const e = await getEntry(kind, slug);
   if (!e) notFound();
-  return <EntryDetail entry={e} />;
+  return <EntryDetail entry={e} {...await relatedTo(e)} />;
 }

@@ -29,16 +29,12 @@ const splineMono = Spline_Sans_Mono({
   variable: "--font-spline-mono",
 });
 
+// Hooked is an internal tool, so search engines are asked to stay out. This is not access control.
 export const metadata: Metadata = {
-  title: "Hooked: video hooks for short-form creators",
+  title: "Hooked",
   description:
-    "A curated library of opening seconds for TikTok, Reels and Shorts. Each hook says when to use it, why it holds, and how to film and edit it.",
-  openGraph: {
-    type: "website",
-    title: "Hooked: video hooks for short-form creators",
-    description: "Opening seconds that stop the scroll, each with its filming and editing notes.",
-  },
-  twitter: { card: "summary_large_image" },
+    "The team's library of video hooks and transitions: why each one works, when to use it, and how to film and edit it.",
+  robots: { index: false, follow: false },
   other: { "site-kind": "software", "page-type": "software" },
 };
 

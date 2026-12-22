@@ -3,7 +3,8 @@
    Colour variables come from .page in library.module.css. */
 
 /* ---------- sheet head: the way back ---------- */
-.sheetHead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+/* Stays put while the sheet scrolls. Only as wide as the link, so it never covers the right column. */
+.sheetHead { position: sticky; top: 0; z-index: 3; display: flex; width: max-content; height: 20px; margin-bottom: 24px; }
 
 .back {
   display: inline-flex; align-items: center; gap: 6px; flex: none;
@@ -20,7 +21,7 @@
   --sheet-top: 89px; /* the top nav (24px + 41px) and a 24px gap */
   position: fixed; top: var(--sheet-top); right: 0; bottom: 0; left: 0;
   max-width: 1440px; margin: 0 auto;
-  padding: 40px var(--pad) 64px;
+  padding: 40px var(--pad) 24px; /* the bottom matches the room under the clip, so it is never pushed up */
   border-radius: 28px 28px 0 0;
   background: var(--paper);
   overflow-y: auto;
@@ -31,11 +32,12 @@
 
 .detail { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 64px; align-items: start; }
 
-/* Pinned under the sheet's 40px top padding (sticky counts it) while the right column scrolls. On a short screen
-   the clip narrows so all of it, its controls and the row under it stay in view: 10px gap, 38px row, 24px below. */
+/* Pinned exactly where it opens, under the back link (20px + 24px gap), while the right column scrolls. On a short
+   screen the clip narrows so all of it, its controls and the row under it stay in view: 40px padding, 44px head,
+   10px gap, 38px row, 24px below. */
 .video {
-  display: grid; gap: 10px; position: sticky; top: 0;
-  width: min(100%, calc((100dvh - var(--sheet-top) - 112px) * 9 / 16));
+  display: grid; gap: 10px; position: sticky; top: 44px;
+  width: min(100%, calc((100dvh - var(--sheet-top) - 156px) * 9 / 16));
 }
 .underClip { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .underClip > p { margin: 0; } /* the time sits 10px under the clip */
@@ -50,18 +52,23 @@
   transition: background-color .15s ease;
 }
 .sound { top: 12px; left: 12px; padding: 7px 12px 7px 9px; border-radius: 999px; font: 500 13px/1 var(--font-text); }
-.playPause { right: 12px; bottom: 18px; width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
+.playPause { right: 12px; bottom: 22px; width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
 .sound svg, .playPause svg { width: 16px; height: 16px; flex: none; }
 .sound:hover, .playPause:hover { background: rgba(0, 0, 0, .72); }
 .sound:focus-visible, .playPause:focus-visible { outline: 2px solid var(--rec); outline-offset: 2px; }
 .sound[aria-pressed="true"] { background: rgba(255, 255, 255, .92); color: var(--ink); }
 
-.progress { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 4px; background: rgba(255, 255, 255, .3); }
-.progressFill { position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: left; }
-/* The hook lands here: the same red as the moment dot. */
+/* Click or drag to seek. The strip that takes the pointer is taller than the bar, so it is easy to catch; it is
+   inset from the sides so the thumb stays whole inside the clip's rounded corners. */
+.scrub { position: absolute; left: 12px; right: 12px; bottom: 0; z-index: 2; height: 22px; cursor: pointer; touch-action: none; }
+.scrub:focus-visible { outline: 2px solid var(--rec); outline-offset: -2px; }
+.progress { position: absolute; left: 0; right: 0; bottom: 8px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .35); }
+.progressFill { position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: left; border-radius: 999px; }
+.thumb { position: absolute; top: 50%; left: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--rec); box-shadow: 0 0 0 2px #fff; }
+/* The hook lands here: a tick, so the only dot on the bar is the one you can drag. */
 .landsMark {
-  position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
-  background: var(--rec); box-shadow: 0 0 0 2px #fff;
+  position: absolute; top: 50%; width: 3px; height: 10px; margin: -5px 0 0 -1.5px; border-radius: 999px;
+  background: #fff; box-shadow: 0 0 3px rgba(0, 0, 0, .5);
 }
 
 .info { display: grid; gap: 40px; }
@@ -184,7 +191,7 @@
 /* ---------- phone: "07 Hook detail · Mobile" ---------- */
 @media (max-width: 639px) {
   .sheet { --sheet-top: 76px; } /* the phone top nav (16px + 6px + 32px + 6px) and a 16px gap */
-  .sheetHead { margin-bottom: 16px; }
+  .sheetHead { position: static; margin-bottom: 16px; } /* one column: the link would sit on the text */
   .backWide { display: none; }
   .backNarrow { display: inline-flex; }
 

@@ -1,5 +1,5 @@
-// What every entry in the library has, hook or transition. lib/library.ts adds the kind, slug and
-// "How to make it" intro, and holds what differs between the two collections.
+// What every entry in the library has, hook or transition: the fields editors fill in in Sanity
+// (studio/schemaTypes/), as lib/content.ts returns them. lib/library.ts holds what differs between the collections.
 
 // PROTOTYPE: one hook has a real clip to show the client how video displays. In production the CMS
 // (Sanity + Mux) makes `preview` and `poster` from the uploaded video automatically.
@@ -29,13 +29,13 @@ export type Shot = {
   lands?: boolean;
 };
 
-export type Draft = {
+export type EntryPhoto = { url: string; width: number; height: number };
+
+export type EntryContent = {
   name: string;
   category: string;
   at: string; // m:ss.t: when a hook lands, or when a transition cuts
-  photo: string; // /assets/img/photo-<id>-{160,320,500}.webp
-  height: number; // intrinsic height at 500 wide
-  saved?: boolean; // saved by default (filled dot); the visitor's own choice is kept in localStorage
+  photo?: EntryPhoto; // stand-in photograph, shown while the entry has no video
   video?: EntryVideo; // the entry's own clip; when set it replaces the photo on the tile and the detail page
   why: string;
   when: string;
@@ -45,22 +45,9 @@ export type Draft = {
   industries?: string[]; // "At a glance": industries with a real example, most relevant first
   effort?: { level: 1 | 2 | 3; notes: string[] }; // 1 easy, 2 medium, 3 hard: overall effort to get it right
   onCamera?: string[]; // "Face", "Voice over hands", "Text only"
-  pairsWith?: string[]; // names of transitions in the catalogue
+  pairsWith?: string[]; // slugs of transitions
 } & (
   // "How to make it": a storyboard, or (until an entry has one) a list of steps.
   | { storyboard: Shot[]; steps?: never }
   | { steps: string[]; storyboard?: never } // each starts "Film:" or "Edit:"
 );
-
-// Stand-in photographs (credited on /credits).
-export const P = {
-  carrots: { photo: "f197150885", height: 746 },
-  makeup: { photo: "f186271919", height: 746 },
-  latte: { photo: "f179456555", height: 889 },
-  skate: { photo: "f348734", height: 667 },
-  pottery: { photo: "f140046025", height: 746 },
-  gimbal: { photo: "f154928803", height: 667 },
-  veg: { photo: "f195693277", height: 667 },
-  ringlight: { photo: "f116686145", height: 746 },
-  window: { photo: "f116757738", height: 746 },
-};

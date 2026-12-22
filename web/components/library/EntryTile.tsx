@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { collections, entryHref, savedKey, type Entry } from "@/lib/library";
-import { photoSrc, photoSrcSet } from "@/lib/hooks";
+import { entryPhotoSrc, entryPhotoSrcSet } from "@/lib/photo";
 import CategoryPill from "./CategoryPill";
 import SaveToggle from "./SaveToggle";
 import PreviewLoop from "./PreviewLoop";
@@ -17,14 +17,14 @@ export default function EntryTile({ entry: hook, paused = false }: { entry: Entr
       <div className={s.clip}>
         {hook.video ? (
           <PreviewLoop video={hook.video} paused={paused} />
-        ) : (
+        ) : hook.photo && (
           <img
-            src={photoSrc(hook.photo)}
-            srcSet={photoSrcSet(hook.photo)}
+            src={entryPhotoSrc(hook.photo)}
+            srcSet={entryPhotoSrcSet(hook.photo)}
             sizes="(max-width: 639px) 45vw, (max-width: 1023px) 30vw, 290px"
             alt=""
-            width={500}
-            height={hook.height}
+            width={hook.photo.width}
+            height={hook.photo.height}
             loading="lazy"
             decoding="async"
             data-source="stand-in"

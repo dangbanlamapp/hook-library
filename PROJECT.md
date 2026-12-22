@@ -1,9 +1,21 @@
 # Hooked
 
-**A video inspiration library of hooks and transitions for social media video.**
+**An internal video inspiration library of hooks and transitions for social media video.**
 
-Creators open Hooked to find a proven way to start a video (a *hook*) or to move between shots (a *transition*).
+The team opens Hooked to find a proven way to start a video (a *hook*) or to move between shots (a *transition*).
 Each entry is a short vertical clip. It explains **why it works**, **when to use it** and **how to film and edit it**.
+
+---
+
+## Internal tool, not a public site
+
+Hooked is used by our own team. This decision (December 2026) replaces the earlier plan for a public website:
+
+- The **library is the front page** (`/`). The marketing homepage is hidden; don't bring it back or link to it.
+- Pages open on the tool itself. The library starts with the **Hooks / Transitions switch**, then the filters
+  and the grid. **Don't add** hero headings, subheadings, intro text or other marketing copy.
+- Search engines are told not to index the site. That is not access control: there is no login yet, so anyone
+  with the address can open a deployed copy.
 
 ---
 
@@ -15,9 +27,7 @@ these techniques in one library, sorted, searchable and explained.
 
 ## Who it's for
 
-- Creators on TikTok, Instagram Reels and YouTube Shorts
-- Social media managers and in-house content teams
-- Video editors and agencies that need a quick reference before a shoot
+Our own team, when planning, filming or editing short videos for TikTok, Instagram Reels and YouTube Shorts.
 
 ---
 
@@ -27,7 +37,9 @@ these techniques in one library, sorted, searchable and explained.
 - Two collections: **Hooks** (`/`, the front page) and **Transitions** (`/transitions`).
 - A grid of tiles. Each tile plays a short, silent preview loop and shows the time the hook lands
   (for example `● 0:01.2`).
-- Visitors can **save** entries. Saved entries are kept in the browser (localStorage) for now.
+- Closing an entry returns to the same spot in the library: same filter, scroll position and tiles loaded
+  (`web/lib/libraryPlace.ts`).
+- Users can **save** entries. Saved entries are kept in the browser (localStorage) for now.
 
 ### Entry detail
 Each hook or transition opens on its own page (`/hooks/[slug]`, `/transitions/[slug]`) with:
@@ -60,11 +72,18 @@ so a filtered view can be shared as a link.
 
 ## Back end: the CMS
 
-The editorial team adds and updates entries in a CMS. No code is needed.
+The editorial team adds and updates entries in the **Sanity Studio** ([`studio/`](studio/)). No code is needed.
+The site reads published entries through [`web/lib/content.ts`](web/lib/content.ts); an edit shows a few seconds
+after publishing, on the second or third reload.
 
-**Planned stack:** **Sanity** (content) + **Mux** (video).
+**Stack:** **Sanity** (content, connected) + **Mux** (video, planned: the Studio has the upload field, but Mux is not
+connected and the site doesn't play those uploads yet). The Sanity project is "Hooked" (`2npfx3wm`), with a public
+dataset: anyone with the project ID can read published entries.
 
-Workflow for an editor:
+Categories and tags are fixed lists. A new category goes in both `studio/schemaTypes/shared/options.ts` and
+`web/lib/catalogue/categories.ts`.
+
+Workflow for an editor (step 1 needs Mux; until then, add a stand-in photo):
 1. Upload the full clip. Mux makes the **preview loop** and the **poster frame** automatically.
 2. Fill in the name, collection (hook or transition), category and the timestamp of the moment.
 3. Write *Why it works*, *When to use it* and the *Film / Edit* steps.
@@ -72,6 +91,7 @@ Workflow for an editor:
 5. Publish. The entry appears in the library.
 
 ### Content model (one entry)
+Schemas: [`studio/schemaTypes/`](studio/schemaTypes/). The `video` shape below is what the site plays.
 ```ts
 {
   name: string;            // "Ask the question"
@@ -102,18 +122,20 @@ Workflow for an editor:
 This is a **prototype**.
 
 - **Web app:** Next.js 16 + React 19 + TypeScript, in [`web/`](web/).
-- **Content:** 20 hooks and 10 transitions are hard-coded in [`web/lib/catalogue/`](web/lib/catalogue/).
+- **CMS:** Sanity Studio, in [`studio/`](studio/). It runs locally only; it is not deployed.
+- **Content:** 20 hooks and 10 transitions live in Sanity.
   Only *Ask the question* has a real video and final copy. The rest is draft copy with stand-in photographs
   (credited on `/credits`).
 - **Pages:** Hooks library (the front page), Transitions library, entry detail, credits, privacy, terms.
   The marketing homepage is hidden: its code is kept in `web/components/HomePage.tsx`, but no page shows it.
-- **Not built yet:** CMS, video pipeline, deep filter, search, user accounts (saves only live in the browser).
+- **Not built yet:** video pipeline (Mux), deep filter, search, user accounts (saves only live in the browser).
 
 ## Design
 
 **Art direction: "Lights Down" + Rec Dot.** Hooked looks like a screening room with the camera rolling:
 
-- A **black masthead** at the top of every page, holding a big title.
+- A **black masthead** at the top of every page. In the library it holds only the top nav and the
+  Hooks / Transitions switch: this is an internal tool, so there is no heading or intro text.
 - A **white sheet** below it with the filters, the grid and the detail pages.
 - **One accent colour:** a red recording dot (`#D9251B`). It marks "the moment": the logo, the moment a hook
   lands, saved entries and the active filter.
@@ -129,7 +151,9 @@ screen mock-ups), [`homepage/`](homepage/) (static homepage build).
 | Folder | Contents |
 |---|---|
 | `web/` | The Next.js app (library, detail pages, hidden homepage) |
-| `web/lib/catalogue/` | Hook and transition data (to be replaced by the CMS) |
+| `web/lib/content.ts` | Loads hooks and transitions from Sanity |
+| `web/lib/catalogue/` | Entry types and category lists |
+| `studio/` | The Sanity Studio: where editors change the content |
 | `web/components/library/` | Grid, tiles, filters, player, detail page, save toggle |
 | `art-direction/` | Art direction document, palette, final visual sheet |
 | `design/` | Design system file, tokens, mock-ups (local only, not in the repo) |
@@ -143,14 +167,14 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. To edit content, run the same commands in `studio/` and open <http://localhost:3333>.
 
 ---
 
 ## Roadmap
 
-1. **CMS:** set up Sanity schemas for hooks and transitions, and connect Mux for upload, previews and posters.
+1. **Video:** connect Mux for upload, previews and posters, and play those videos on the site.
 2. **Content:** replace the draft entries and stand-in photos with real clips and final copy.
 3. **Deep filter:** add multi-select filters, tags, search and sorting.
-4. **Accounts:** sign-in so saved entries follow the user across devices. Collections or boards later.
+4. **Accounts:** sign-in for the team, so saved entries follow the user across devices. Collections or boards later.
 5. **Growth:** new entries each week, "trending" hooks, and per-platform guides.
