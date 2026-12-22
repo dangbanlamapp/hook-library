@@ -1,6 +1,7 @@
-import { defineArrayMember, defineField } from "sanity";
+import { defineArrayMember, defineField, type FileValue } from "sanity";
 import { industries, objectives, onCamera } from "./options";
 import { checkTimecode } from "./timecode";
+import { checkVideo, maxMegabytes } from "./video";
 
 export const entryGroups = [
   { name: "clip", title: "Clip", default: true },
@@ -22,13 +23,15 @@ export function entryFields({ categories, atTitle }: { categories: string[]; atT
       options: { list: categories, layout: "radio" }, validation: (r) => r.required(),
     }),
     defineField({
-      name: "video", type: "mux.video", group: "clip", description: "The full vertical clip, with sound. The website does not show these uploads yet.",
+      name: "video", type: "file", group: "clip", options: { accept: "video/mp4" },
+      description: `The full vertical clip, with sound. Export it as an MP4 (H.264), 1080p or smaller, up to ${maxMegabytes} MB.`,
+      validation: (r) => r.custom(checkVideo),
     }),
     defineField({
       name: "photo", title: "Stand-in photo", type: "image", group: "clip",
-      description: "Vertical photo, shown while the entry has no video.",
+      description: "Vertical photo, shown only while the entry has no video.",
       validation: (r) =>
-        r.custom((photo, { document }) => !!photo?.asset || !!document?.video || "Add a photo until the entry has a video"),
+        r.custom((photo, { document }) => !!photo?.asset || !!(document?.video as FileValue | undefined)?.asset || "Add a photo until the entry has a video"),
     }),
     defineField({
       name: "at", title: atTitle, type: "string", group: "clip", description: "Time in the clip, for example 0:01.2",

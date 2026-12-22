@@ -48,6 +48,7 @@ Each hook or transition opens on its own page (`/hooks/[slug]`, `/transitions/[s
 |---|---|
 | **Why it works** | The psychology behind it, such as an open loop, curiosity, discomfort or a promised payoff. |
 | **When to use it** | The formats and niches it suits, and when to skip it. |
+| **Tags** | Every tag in one place: category, goal, industry, effort, on camera and paired transitions. Category, goal and industry open the library filtered to similar entries. |
 | **How to make it** | A storyboard: one card per shot, each with what to say, what's on screen, and how to **film** and **edit** it. Entries without a storyboard yet show a list of **Film:** and **Edit:** steps. |
 | **The moment** | The exact timestamp where the hook lands or the transition cuts. |
 | **The clip** | The full example video with sound. |
@@ -76,15 +77,17 @@ The editorial team adds and updates entries in the **Sanity Studio** ([`studio/`
 The site reads published entries through [`web/lib/content.ts`](web/lib/content.ts); an edit shows a few seconds
 after publishing, on the second or third reload.
 
-**Stack:** **Sanity** (content, connected) + **Mux** (video, planned: the Studio has the upload field, but Mux is not
-connected and the site doesn't play those uploads yet). The Sanity project is "Hooked" (`2npfx3wm`), with a public
+**Stack:** **Sanity** holds everything: text, photos and videos. Clips are short (10–15 seconds), so they are uploaded
+straight to Sanity, which serves each file as it was uploaded: an MP4 (H.264) of 20 MB or less. If clips get long or
+numerous, move them to a video service such as Mux. The Sanity project is `video-hooks` (`lezfin41`), with a public
 dataset: anyone with the project ID can read published entries.
 
 Categories and tags are fixed lists. A new category goes in both `studio/schemaTypes/shared/options.ts` and
 `web/lib/catalogue/categories.ts`.
 
-Workflow for an editor (step 1 needs Mux; until then, add a stand-in photo):
-1. Upload the full clip. Mux makes the **preview loop** and the **poster frame** automatically.
+Workflow for an editor:
+1. Upload the full clip as an MP4, or add a stand-in photo until there is one. The tile loops the start of the clip, up
+   to a second after the moment.
 2. Fill in the name, collection (hook or transition), category and the timestamp of the moment.
 3. Write *Why it works*, *When to use it* and the *Film / Edit* steps.
 4. Add filter tags (platform, niche, format, difficulty…).
@@ -98,11 +101,8 @@ Schemas: [`studio/schemaTypes/`](studio/schemaTypes/). The `video` shape below i
   kind: "hook" | "transition";
   category: string;        // "Questions"
   at: string;              // "0:01.2": when the hook lands / the cut happens
-  video: {
-    src: string;           // full clip with sound (detail page)
-    preview: string;       // short silent loop (tile)
-    poster: string;        // first frame
-  };
+  video?: { src: string }; // full clip with sound; the tile loops its start
+  photo?: { url: string; width: number; height: number }; // stand-in until there is a video
   why: string;
   when: string;
   howIntro?: string;
@@ -128,7 +128,7 @@ This is a **prototype**.
   (credited on `/credits`).
 - **Pages:** Hooks library (the front page), Transitions library, entry detail, credits, privacy, terms.
   The marketing homepage is hidden: its code is kept in `web/components/HomePage.tsx`, but no page shows it.
-- **Not built yet:** video pipeline (Mux), deep filter, search, user accounts (saves only live in the browser).
+- **Not built yet:** deep filter, search, user accounts (saves only live in the browser).
 
 ## Design
 
@@ -173,8 +173,7 @@ Open <http://localhost:3000>. To edit content, run the same commands in `studio/
 
 ## Roadmap
 
-1. **Video:** connect Mux for upload, previews and posters, and play those videos on the site.
-2. **Content:** replace the draft entries and stand-in photos with real clips and final copy.
-3. **Deep filter:** add multi-select filters, tags, search and sorting.
-4. **Accounts:** sign-in for the team, so saved entries follow the user across devices. Collections or boards later.
-5. **Growth:** new entries each week, "trending" hooks, and per-platform guides.
+1. **Content:** replace the draft entries and stand-in photos with real clips and final copy.
+2. **Deep filter:** add multi-select filters, tags, search and sorting.
+3. **Accounts:** sign-in for the team, so saved entries follow the user across devices. Collections or boards later.
+4. **Growth:** new entries each week, "trending" hooks, and per-platform guides.

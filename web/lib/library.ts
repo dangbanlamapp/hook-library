@@ -94,7 +94,7 @@ export const tagFilters = ["objective", "industry"] as const;
 export type TagFilter = (typeof tagFilters)[number];
 export type ActiveTag = { filter: TagFilter; value: string };
 
-export const tagFilterLabel: Record<TagFilter, string> = { objective: "Objective", industry: "Industry" };
+export const tagFilterLabel: Record<TagFilter, string> = { objective: "Goal", industry: "Industry" };
 
 function tagsOf(e: Entry, filter: TagFilter): readonly string[] {
   return (filter === "objective" ? e.objectives : e.industries) ?? [];

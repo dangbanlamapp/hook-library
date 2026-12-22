@@ -2,11 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import type { EntryVideo } from "@/lib/library";
+import { toSeconds } from "@/lib/timecode";
 
-// The tile's preview: a short silent loop that plays only while the tile is on screen.
-// It stays on the poster when previews are paused or the visitor asks for reduced motion.
-export default function PreviewLoop({ video, paused = false }: { video: EntryVideo; paused?: boolean }) {
+// The tile's preview: the clip from the start to a second after the moment, silent and looping. It plays only while
+// the tile is on screen, and stays still when previews are paused or the visitor asks for reduced motion.
+export default function PreviewLoop({ video, at, paused = false }: { video: EntryVideo; at: string; paused?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const end = toSeconds(at) + 1;
 
   useEffect(() => {
     const el = ref.current;
@@ -34,8 +36,10 @@ export default function PreviewLoop({ video, paused = false }: { video: EntryVid
   return (
     <video
       ref={ref}
-      src={video.preview}
-      poster={video.poster}
+      src={video.src}
+      onTimeUpdate={(e) => {
+        if (e.currentTarget.currentTime >= end) e.currentTarget.currentTime = 0;
+      }}
       muted
       loop
       playsInline

@@ -1,16 +1,15 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
 import {
-  categoryHref, collections, entryHref, savedKey, tagHref, type Entry,
+  categoryHref, collections, savedKey, type Entry,
 } from "@/lib/library";
 import Storyboard from "./Storyboard";
-import TagLinks from "./TagLinks";
 import { entryPhotoSrc, entryPhotoSrcSet } from "@/lib/photo";
 import BackLink from "./BackLink";
 import EntryTile from "./EntryTile";
 import HookPlayer from "./HookPlayer";
 import { SaveButton } from "./HookActions";
-import CategoryPill from "./CategoryPill";
+import EntryTags from "./EntryTags";
 import lib from "./library.module.css";
 import s from "./detail.module.css";
 
@@ -24,7 +23,6 @@ export default function EntryDetail({ entry: hook, more, total, pairs }: {
 }) {
   const c = collections[hook.kind];
   const plural = hook.category === "Questions" ? "question" : hook.category.toLowerCase();
-  const hasGlance = !!(hook.industries || hook.effort || hook.onCamera || pairs.length);
 
   // A bottom sheet under the library's top nav (app/(library)/layout.tsx), the same width and white as the library's
   // grid panel. It holds every part of the hook and scrolls on its own. Opening a hook slides it up; going back
@@ -71,7 +69,6 @@ export default function EntryDetail({ entry: hook, more, total, pairs }: {
             <div className={s.top}>
               <h1 className={s.title}>{hook.name}</h1>
               <p className={s.meta}>
-                <CategoryPill category={hook.category} />
                 <span>{c.atLabel} {hook.at}</span>
               </p>
             </div>
@@ -84,63 +81,9 @@ export default function EntryDetail({ entry: hook, more, total, pairs }: {
               <section className={s.block}>
                 <h2>When to use it</h2>
                 <p>{hook.when}</p>
-                {hook.objectives && (
-                  <TagLinks
-                    label="Objectives"
-                    tags={hook.objectives.map((o) => ({ label: o, href: tagHref(hook.kind, "objective", o) }))}
-                  />
-                )}
               </section>
             </div>
-            {hasGlance && (
-              <section className={s.block}>
-                <h2>At a glance</h2>
-                <dl className={s.glance}>
-                  {hook.industries && (
-                    <div>
-                      <dt>Industry</dt>
-                      <dd>
-                        <TagLinks
-                          label="Industries"
-                          limit={3}
-                          tags={hook.industries.map((i) => ({ label: i, href: tagHref(hook.kind, "industry", i) }))}
-                        />
-                      </dd>
-                    </div>
-                  )}
-                  {hook.effort && (
-                    <div>
-                      <dt>Effort</dt>
-                      <dd>
-                        <span className={s.effort}>
-                          <span className={s.effortBar} role="img" aria-label={`${effortWord[hook.effort.level]}: ${hook.effort.level} of 3`}>
-                            {[1, 2, 3].map((n) => (
-                              <i key={n} data-on={n <= hook.effort!.level || undefined} />
-                            ))}
-                          </span>
-                          <span aria-hidden="true">{effortWord[hook.effort.level]}</span>
-                        </span>
-                        <Tags items={hook.effort.notes} />
-                      </dd>
-                    </div>
-                  )}
-                  {hook.onCamera && (
-                    <div>
-                      <dt>On camera</dt>
-                      <dd><Tags items={hook.onCamera} /></dd>
-                    </div>
-                  )}
-                  {pairs.length > 0 && (
-                    <div>
-                      <dt>Pairs with</dt>
-                      <dd>
-                        <TagLinks label="Transitions" tags={pairs.map((t) => ({ label: t.name, href: entryHref(t), external: true }))} />
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-              </section>
-            )}
+            <EntryTags entry={hook} pairs={pairs} />
             {/* A div around the section: app/styles sizes every `main > section` as a full-screen marketing band. */}
             <div className={s.how}>
               <section className={s.howInner} aria-labelledby="how-h">
@@ -189,16 +132,3 @@ export default function EntryDetail({ entry: hook, more, total, pairs }: {
 const sheetEnter = { "sheet-open": "sheet-up", default: "none" };
 // Opening another entry from "More like this": this sheet sinks back as the new one rises.
 const sheetExit = { "sheet-close": "sheet-down", "sheet-open": "sheet-recede", default: "none" };
-
-const effortWord = { 1: "Easy", 2: "Medium", 3: "Hard" } as const;
-
-// Grey tags: facts, not links.
-function Tags({ items }: { items: string[] }) {
-  return (
-    <ul className={s.tags}>
-      {items.map((t) => (
-        <li key={t}>{t}</li>
-      ))}
-    </ul>
-  );
-}

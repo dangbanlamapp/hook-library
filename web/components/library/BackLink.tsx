@@ -32,7 +32,7 @@ export default function BackLink({ kind, category }: { kind: Kind; category: str
 function Arrow() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M16 10H4.5M9 5l-5 5 5 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M16 10H4.5M9 5l-5 5 5 5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

@@ -2,6 +2,13 @@
    "03 Hook detail" (1280 wide) and "07 Hook detail · Mobile" (390 wide).
    Colour variables come from .page in library.module.css. */
 
+/* Icons beside text: a 1.5px line next to regular text, 2px next to medium, whatever size the icon is drawn at. */
+.back svg, .tagLink svg, .tagRows dt svg { stroke-width: 1.5px; }
+.sound svg, .save svg { stroke-width: 2px; }
+:is(.back, .tagLink, .tagRows dt, .sound, .save) svg * { vector-effect: non-scaling-stroke; }
+/* These draw their own pressed state, so no grey flash on tap. */
+.sound, .playPause, .scrub, .save { -webkit-tap-highlight-color: transparent; }
+
 /* ---------- sheet head: the way back ---------- */
 /* Stays put while the sheet scrolls. Only as wide as the link, so it never covers the right column. */
 .sheetHead { position: sticky; top: 0; z-index: 3; display: flex; width: max-content; height: 20px; margin-bottom: 24px; }
@@ -10,8 +17,8 @@
   display: inline-flex; align-items: center; gap: 6px; flex: none;
   font: 400 14px/1.2 var(--font-text); color: var(--muted); text-decoration: none;
 }
-.back:hover { color: var(--ink); }
-.back svg { width: 20px; height: 20px; }
+@media (hover: hover) { .back:hover { color: var(--ink); } }
+.back svg { width: 16px; height: 16px; }
 .backNarrow { display: none; }
 
 /* ---------- sheet ----------
@@ -30,15 +37,17 @@
 }
 .sheet::-webkit-scrollbar { display: none; }
 
-.detail { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 64px; align-items: start; }
-
-/* Pinned exactly where it opens, under the back link (20px + 24px gap), while the right column scrolls. On a short
+/* The clip's column is only as wide as the clip, so the text always starts the same distance from it. On a short
    screen the clip narrows so all of it, its controls and the row under it stay in view: 40px padding, 44px head,
    10px gap, 38px row, 24px below. */
-.video {
-  display: grid; gap: 10px; position: sticky; top: 44px;
-  width: min(100%, calc((100dvh - var(--sheet-top) - 156px) * 9 / 16));
+.detail {
+  --clip-max: 420px;
+  display: grid; gap: 64px; align-items: start;
+  grid-template-columns: min(var(--clip-max), calc((100dvh - var(--sheet-top) - 156px) * 9 / 16)) minmax(0, 1fr);
 }
+
+/* Pinned exactly where it opens, under the back link (20px + 24px gap), while the right column scrolls. */
+.video { display: grid; gap: 10px; position: sticky; top: 44px; }
 .underClip { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .underClip > p { margin: 0; } /* the time sits 10px under the clip */
 
@@ -54,7 +63,7 @@
 .sound { top: 12px; left: 12px; padding: 7px 12px 7px 9px; border-radius: 999px; font: 500 13px/1 var(--font-text); }
 .playPause { right: 12px; bottom: 22px; width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
 .sound svg, .playPause svg { width: 16px; height: 16px; flex: none; }
-.sound:hover, .playPause:hover { background: rgba(0, 0, 0, .72); }
+@media (hover: hover) { .sound:hover, .playPause:hover { background: rgba(0, 0, 0, .72); } }
 .sound:focus-visible, .playPause:focus-visible { outline: 2px solid var(--rec); outline-offset: 2px; }
 .sound[aria-pressed="true"] { background: rgba(255, 255, 255, .92); color: var(--ink); }
 
@@ -85,10 +94,10 @@
   font: 500 15px/1.2 var(--font-text); white-space: nowrap;
 }
 .save svg { width: 16px; height: 16px; fill: none; stroke: currentColor; }
-.save:hover { background: #e8e8e8; }
+@media (hover: hover) { .save:hover { background: #e8e8e8; } }
 .save[aria-pressed="true"] { background: var(--rec); color: var(--paper); }
 .save[aria-pressed="true"] svg { fill: currentColor; }
-.save[aria-pressed="true"]:hover { background: #c21f16; }
+@media (hover: hover) { .save[aria-pressed="true"]:hover { background: #c21f16; } }
 .save:focus-visible, .back:focus-visible, .moreHead a:focus-visible {
   outline: 2px solid var(--rec); outline-offset: 2px;
 }
@@ -113,15 +122,15 @@
 /* ---------- tags ("03 Hook detail · v2") ----------
    Outlined pills are links (the library's filter pill); grey tags are facts. */
 .tagLinks, .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; list-style: none; margin: 0; padding: 0; }
-.block .tagLinks { margin-top: 6px; }
 .tagLink {
   display: inline-flex; align-items: center; gap: 6px;
   height: 33px; padding: 0 14px; border-radius: 999px;
   border: 1px solid var(--line); background: var(--paper); color: var(--ink);
   font: 400 14px/1.2 var(--font-text); text-decoration: none; white-space: nowrap;
 }
-.tagLink:hover { border-color: #c8c8c8; }
-.tagLink svg { width: 12px; height: 12px; color: var(--muted); }
+@media (hover: hover) { .tagLink:hover { border-color: #c8c8c8; } }
+.tagLink:has(svg) { padding-right: 12px; } /* the arrow has air of its own */
+.tagLink svg { width: 14px; height: 14px; color: var(--muted); }
 .moreTags {
   border: 0; padding: 0 4px; background: none; cursor: pointer;
   font: 400 14px/1.2 var(--font-text); color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
@@ -130,16 +139,21 @@
   display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px;
   background: var(--soft); font: 400 14px/1.2 var(--font-text); color: var(--ink); white-space: nowrap;
 }
-.tagLink:focus-visible, .moreTags:focus-visible { outline: 2px solid var(--rec); outline-offset: 2px; }
+.tagLink:focus-visible, .categoryLink:focus-visible, .moreTags:focus-visible { outline: 2px solid var(--rec); outline-offset: 2px; }
 
-/* ---------- at a glance: label column, tags beside it, a hairline above each row ---------- */
-.glance { margin: 4px 0 0; border-bottom: 1px solid var(--line); }
-.glance > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
-.glance dt { font: 400 14px/1.4 var(--font-text); color: var(--muted); }
-.glance dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0; }
+/* ---------- every tag, one row per kind: icon and label, tags beside it, a hairline above each row ---------- */
+.tagRows { margin: 4px 0 0; border-bottom: 1px solid var(--line); }
+.tagRows > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+/* The label is as tall as a pill, so it lines up with the first line when the tags wrap. */
+.tagRows dt { display: flex; align-items: center; gap: 8px; min-height: 33px; font: 400 14px/1.4 var(--font-text); color: var(--muted); }
+.tagRows dt svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.tagRows dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 33px; margin: 0; }
+/* The category keeps the tint it has on the tiles, at the size of the other links. */
+.tagRows .categoryLink { height: 33px; padding: 0 14px; border: 1px solid transparent; font: 500 14px/1.2 var(--font-text); text-decoration: none; }
+@media (hover: hover) { .tagRows .categoryLink:hover { border-color: currentColor; } }
 
 /* Effort: three segments, ink for the level, line grey for the rest. Never red: red is the moment. */
-.effort { display: inline-flex; align-items: center; gap: 10px; font: 400 14px/1.2 var(--font-text); color: var(--ink); }
+.effort { display: inline-flex; align-items: center; gap: 10px; min-height: 33px; font: 400 14px/1.2 var(--font-text); color: var(--ink); }
 .effortBar { display: inline-flex; gap: 3px; }
 .effortBar i { width: 22px; height: 8px; border-radius: 999px; background: var(--line); }
 .effortBar i[data-on] { background: var(--ink); }
@@ -162,8 +176,8 @@
 .sketchDot { position: absolute; top: 12px; right: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--rec); box-shadow: 0 0 0 3px var(--paper); }
 
 .shotText { display: grid; gap: 10px; }
-.shotRow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; }
-.shotNum { font: 500 15px/1.2 var(--font-text); color: var(--ink); }
+.shotRow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; }
+.shotNum { white-space: nowrap; font: 500 15px/1.2 var(--font-text); color: var(--ink); }
 .shotTime { font: 500 13px/1.3 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
 .shotTitle { margin: 0; font: 400 19px/1.4 var(--font-text); color: var(--ink); }
 .shotNotes { display: grid; margin: 0; font: 400 14px/1.6 var(--font-text); color: var(--muted); }
@@ -183,7 +197,7 @@
 
 /* ---------- tablet ---------- */
 @media (max-width: 1023px) {
-  .detail { grid-template-columns: 300px minmax(0, 1fr); gap: 40px; }
+  .detail { --clip-max: 300px; gap: 40px; }
   .more > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pair { grid-template-columns: minmax(0, 1fr); }
 }
@@ -202,10 +216,10 @@
   .title { font-size: 32px; line-height: 1.1; }
   .pair { gap: 28px; }
   .steps li { padding: 14px 0; }
-  .glance { border-bottom: 0; } /* "How to make it" brings its own line right under it */
-  .glance > div { grid-template-columns: 96px minmax(0, 1fr); }
+  .tagRows { border-bottom: 0; } /* "How to make it" brings its own line right under it */
+  .tagRows > div { grid-template-columns: 112px minmax(0, 1fr); }
   .shot { grid-template-columns: 120px minmax(0, 1fr); gap: 16px; }
-  .video { position: static; width: auto; } /* one column: nothing to pin beside */
+  .video { position: static; } /* one column: nothing to pin beside */
   .how { padding-top: 32px; }
   .more { padding-top: 32px; }
 }
