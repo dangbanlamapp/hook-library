@@ -1,10 +1,11 @@
 import type { Shot } from "@/lib/catalogue/types";
+import type { Kind } from "@/lib/library";
 import s from "./detail.module.css";
 
 // "How to make it" storyboard from "03 Hook detail · v2" in design/hooked-design-system.figcraft: one card per shot,
 // a grey line drawing on the left, timing and directions on the right. The shot where the hook lands gets the moment
 // dot, on the drawing and next to its time.
-export default function Storyboard({ shots, lands }: { shots: Shot[]; lands: string }) {
+export default function Storyboard({ shots, lands, kind }: { shots: Shot[]; lands: string; kind: Kind }) {
   return (
     <ol className={s.storyboard}>
       {shots.map((shot, i) => (
@@ -35,7 +36,7 @@ export default function Storyboard({ shots, lands }: { shots: Shot[]; lands: str
                   <i aria-hidden="true" />
                   {lands}
                 </span>
-                The hook lands on the last word
+                {kind === "hook" ? "The hook lands here" : "The transition cuts here"}
               </p>
             )}
           </div>

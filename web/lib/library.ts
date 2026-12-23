@@ -80,6 +80,12 @@ export function savedKey(e: Pick<Entry, "kind" | "slug">) {
   return `${e.kind}:${e.slug}`;
 }
 
+// The nav's Collection tab: everything saved, or only one kind.
+export const savedPath = "/collection";
+export function savedHref(kind: Kind | null) {
+  return kind ? `${savedPath}?kind=${kind}` : savedPath;
+}
+
 export function isCategory(kind: Kind, v: string | null | undefined): v is string {
   return !!v && collections[kind].categories.includes(v);
 }

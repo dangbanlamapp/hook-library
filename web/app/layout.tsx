@@ -50,6 +50,13 @@ const bootScript =
   "document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700);" +
   "document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500);";
 
+// Also before first paint: --sbw, the width of this browser's scrollbar (0 where it floats over the page). Entry pages
+// leave that much room beside the top nav, so it does not move (app/globals.css). Measured again on zoom.
+const scrollbarScript =
+  "(()=>{const r=document.documentElement,m=()=>{const d=document.createElement('div');" +
+  "d.style.cssText='position:absolute;top:-99px;width:50px;height:50px;overflow:scroll';r.append(d);" +
+  "r.style.setProperty('--sbw',d.offsetWidth-d.clientWidth+'px');d.remove()};m();addEventListener('resize',m)})()";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The boot script and backgrounds.js set classes and data-* on <html> before React hydrates.
@@ -64,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: scrollbarScript }} />
         {/* Must run sync in <head> so a dark ground never paints a frame with the light grain. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/assets/backgrounds/backgrounds.js" />

@@ -10,7 +10,11 @@ import s from "./library.module.css";
 
 // An entry card (hook or transition): 9:16 clip (red dot on hover or focus, save button), name, landing time and category pill.
 // The link sits on the name and stretches over the whole card, so the save button is not nested in it.
-export default function EntryTile({ entry: hook, paused = false }: { entry: Entry; paused?: boolean }) {
+export default function EntryTile({ entry: hook, paused = false, onUnsave }: {
+  entry: Entry;
+  paused?: boolean;
+  onUnsave?: () => void;
+}) {
   const c = collections[hook.kind];
   return (
     <article className={s.tile}>
@@ -31,7 +35,7 @@ export default function EntryTile({ entry: hook, paused = false }: { entry: Entr
           />
         )}
         {!paused && <span className={s.momentDot} aria-hidden="true" />}
-        <SaveToggle id={savedKey(hook)} name={hook.name} noun={c.singular} className={s.save} />
+        <SaveToggle id={savedKey(hook)} name={hook.name} noun={c.singular} className={s.save} onUnsave={onUnsave} />
       </div>
       <div className={s.body}>
         <h2 className={s.name}>
