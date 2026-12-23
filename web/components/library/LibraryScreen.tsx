@@ -1,14 +1,16 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useState, type MouseEvent } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   collections, hasTag, isCategory, kinds, libraryHref, MORE_STEP, PAGE_SIZE, readTag, tagFilterLabel,
   type ActiveTag, type Entry, type Kind,
 } from "@/lib/library";
-import { peekPlace, savePlace, takePlace } from "@/lib/libraryPlace";
+import { peekPlace, restorePlace, savePlace } from "@/lib/libraryPlace";
 import EntryTile from "./EntryTile";
+import PauseButton from "./PauseButton";
 import s from "./library.module.css";
 
 // "All" or one of the collection's categories.
@@ -51,26 +53,29 @@ export default function LibraryScreen({ kind, entries, totals }: {
   const visible = list.slice(0, shown);
   const more = Math.min(MORE_STEP, list.length - visible.length);
 
-  // Closing an entry comes back to where it was opened. Before paint, so the sheet drops to reveal that spot.
+  // Closing an entry comes back to where it was opened.
   // Next usually keeps this page (its filter and tiles) hidden behind the entry; if it was dropped, `shown` above
   // starts from the saved place instead.
-  useLayoutEffect(() => {
-    const place = takePlace(kind);
-    if (!place) return;
-    window.scrollTo({ top: place.y, behavior: "instant" });
-    // The nav may be off screen again; then it slides away with the sheet (app/styles/transitions.css).
-    const nav = document.querySelector("[data-library-topbar]");
-    document.documentElement.toggleAttribute("data-nav-away", !!nav && nav.getBoundingClientRect().bottom <= 0);
-  }, [kind]);
+  useLayoutEffect(() => restorePlace(kind), [kind]);
 
   function rememberPlace(e: MouseEvent) {
-    if (!(e.target as Element).closest("a")) return;
-    savePlace(kind, {
+    const link = (e.target as Element).closest("a");
+    if (!link) return;
+    savePlace([kind], {
+      screen: "library",
       href: libraryHref(kind, filter === "All" ? null : filter, tag),
+      entry: link.getAttribute("href"),
       y: window.scrollY,
       shown,
       category: filter === "All" ? null : filter,
     });
+  }
+
+  // The button goes away with the last tiles, so the keyboard moves on to the first new one.
+  const grid = useRef<HTMLUListElement>(null);
+  function showMore() {
+    flushSync(() => setShown((n) => n + MORE_STEP));
+    grid.current?.children[visible.length]?.querySelector("a")?.focus({ preventScroll: true });
   }
 
   function pick(f: Filter) {
@@ -86,20 +91,11 @@ export default function LibraryScreen({ kind, entries, totals }: {
     window.history.replaceState(null, "", libraryHref(kind, filter === "All" ? null : filter, null));
   }
 
-  const pause = (
-    <button type="button" className={s.pause} aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
-      {paused ? (
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5.5v9l7-4.5z" fill="currentColor" /></svg>
-      ) : (
-        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="4.5" width="1.5" height="11" fill="currentColor" /><rect x="12.5" y="4.5" width="1.5" height="11" fill="currentColor" /></svg>
-      )}
-      {paused ? "Play previews" : "Pause previews"}
-    </button>
-  );
+  const pause = <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} />;
 
   return (
     // The ink ground and the top nav come from app/(library)/layout.tsx.
-    <div>
+    <div className={s.screen}>
       <header className={s.masthead}>
         {/* An internal tool: no visible heading, but screen readers still get the page's name. */}
         <h1 className={s.visuallyHidden}>{c.label}</h1>
@@ -159,7 +155,7 @@ export default function LibraryScreen({ kind, entries, totals }: {
             <button type="button" className={`${s.filter} ${s.filterOn}`} onClick={clearTag} aria-label={`Clear ${tagFilterLabel[tag.filter].toLowerCase()} filter: ${tag.value}`}>
               <span className={s.dot} aria-hidden="true" />
               {tag.value}
-              <svg className={s.tagClear} viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3L3 9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+              <svg className={s.tagClear} viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3L3 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
             </button>
             <span className={s.tagBarCount}>{tagged.length} {tagged.length === 1 ? c.singular : c.plural}</span>
           </div>
@@ -170,7 +166,7 @@ export default function LibraryScreen({ kind, entries, totals }: {
           {pause}
         </div>
 
-        <ul className={s.grid} onClickCapture={rememberPlace}>
+        <ul ref={grid} className={s.grid} onClickCapture={rememberPlace}>
           {visible.map((h) => (
             <li key={h.slug}>
               <EntryTile entry={h} paused={paused} />
@@ -187,7 +183,7 @@ export default function LibraryScreen({ kind, entries, totals }: {
 
         <div className={s.loadMore}>
           {more > 0 && (
-            <button type="button" className={s.moreBtn} onClick={() => setShown((n) => n + MORE_STEP)}>
+            <button type="button" className={s.moreBtn} onClick={showMore}>
               Show {more} more
             </button>
           )}

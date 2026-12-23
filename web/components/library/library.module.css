@@ -16,10 +16,15 @@
   color: var(--ink);
   font-family: var(--font-text);
   min-height: 100vh;
+  display: flex; flex-direction: column;
 }
+
+/* A grid screen below the top nav. Its white sheet grows to the bottom of the window, however few tiles it holds. */
+.screen { flex: 1; display: flex; flex-direction: column; }
 
 /* ---------- masthead ---------- */
 .masthead {
+  width: 100%;
   padding: 0 var(--pad) 68px; /* the sheet then rises 40px into it; the top nav is .topbarWrap, above */
   color: var(--paper);
   max-width: 1440px;
@@ -52,7 +57,15 @@
   padding: 8px 16px; border-radius: 999px;
   font: 400 14px/1.2 var(--font-text); color: var(--lamp); text-decoration: none; white-space: nowrap;
 }
-.navItem[aria-disabled="true"] { cursor: default; }
+/* Always two digits wide, so the nav never moves. */
+.savedCount { display: inline-block; min-width: 2ch; margin-left: 6px; font: 500 12px/1 var(--font-mono); color: var(--title-muted); }
+[aria-current] > .savedCount { color: var(--muted); }
+.savedCount > span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .savedCount > [data-changed] { animation: count-in 150ms ease-out; }
+}
+@keyframes count-in { from { opacity: 0; transform: translateY(4px); } }
+
 @media (hover: hover) { a.navItem:hover { color: var(--paper); } }
 .navItemOn, a.navItemOn:hover { background: var(--paper); color: var(--ink); }
 
@@ -102,7 +115,7 @@
   padding: 26px var(--pad) 34px;
   border-radius: 28px 28px 0 0;
   background: var(--paper);
-  min-height: 60vh;
+  flex: 1; width: 100%;
 }
 
 .filterBar { display: flex; align-items: center; gap: 8px; }
@@ -137,11 +150,35 @@
 .tagClear { width: 12px; height: 12px; margin-left: 2px; color: var(--lamp); }
 
 .empty { margin: 32px 0 0; font: 400 16px/1.5 var(--font-text); color: var(--muted); }
-.empty button {
+.empty :is(button, a) {
   padding: 0; border: 0; background: none; cursor: pointer;
   font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
 }
-.empty button:focus-visible { outline: 2px solid var(--rec); outline-offset: 2px; }
+.empty :is(button, a):focus-visible { outline: 2px solid var(--rec); outline-offset: 2px; }
+
+/* "Removed … Undo" after unsaving in the Collection tab: an ink pill at the bottom of the window. */
+.undo { position: fixed; right: 0; bottom: 24px; left: 0; z-index: 3; display: grid; justify-items: center; pointer-events: none; }
+.undo p {
+  display: flex; align-items: center; gap: 12px; max-width: calc(100% - 2 * var(--pad)); margin: 0;
+  padding: 6px 6px 6px 18px; border: 1px solid transparent; border-radius: 999px; pointer-events: auto;
+  background: var(--ink); color: var(--paper); box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
+  font: 400 14px/1.2 var(--font-text);
+}
+.undo button {
+  flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--paper); color: var(--ink); font: 500 14px/1.2 var(--font-text);
+}
+@media (hover: hover) { .undo button:hover { background: var(--line); } }
+/* Rises into place. It leaves at once: you have just pressed one of its buttons. */
+@media (prefers-reduced-motion: no-preference) {
+  .undo p { transition: opacity 200ms ease-out, transform 200ms ease-out; }
+  @starting-style { .undo p { opacity: 0; transform: translateY(12px); } }
+}
+.undo span { min-width: 0; }
+.undo .dismiss { display: grid; place-items: center; width: 32px; padding: 0; margin-left: -8px; background: none; color: var(--lamp); }
+.undo .dismiss svg { width: 12px; height: 12px; }
+@media (hover: hover) { .undo .dismiss:hover { background: var(--booth); color: var(--paper); } }
+.undo button:focus-visible { outline: 2px solid var(--rec); outline-offset: 2px; }
 
 .grid {
   list-style: none; margin: 24px 0 0; padding: 0;
@@ -179,7 +216,7 @@
   opacity: 0; transform: scale(.6);
   transition: opacity .15s ease, transform .15s ease;
 }
-.tile:focus-within .momentDot { opacity: 1; transform: none; }
+.tile:has(:focus-visible) .momentDot { opacity: 1; transform: none; }
 @media (hover: hover) { .clip:hover .momentDot, .tile:hover .momentDot { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .momentDot { transition: none; transform: none; } }
 
@@ -190,13 +227,22 @@
   width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   background: rgba(255, 255, 255, .92); color: var(--ink);
   box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
-  transition: background-color .15s ease, transform .15s ease;
+  transition: transform .15s ease; /* not the colours: the white icon would vanish while the circle fades */
 }
-.save svg { width: 16px; height: 16px; fill: none; stroke: currentColor; }
+.save svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5px; }
 @media (hover: hover) { .save:hover { background: var(--paper); transform: scale(1.06); } }
+.save:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { .save:hover { transform: none; } }
+
+/* The bookmark on both save buttons pops as you save (useBookmark.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .bookmark[data-pop] { animation: bookmark-pop 300ms cubic-bezier(.2, 0, 0, 1); }
+}
+@keyframes bookmark-pop { from { opacity: 0; transform: scale(.25); filter: blur(4px); } }
 .save[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .save[aria-pressed="true"] svg { fill: currentColor; }
-.save:focus-visible { outline: 2px solid var(--rec); outline-offset: 2px; }
+/* White on both sides of the ring, so it shows on any clip. */
+.save:focus-visible { outline: 2px solid var(--rec); outline-offset: 2px; box-shadow: 0 0 0 6px var(--paper); }
 
 .body { display: grid; gap: 6px; }
 .name { margin: 0; font: 500 15px/1.3 var(--font-text); letter-spacing: 0; color: var(--ink); }
@@ -219,7 +265,7 @@
 .pill[data-category="Before / after"] { background: #e4f3e8; color: #1d6a39; }
 .pill[data-category="Hot take"] { background: #fcecdc; color: #94460a; }
 .pill[data-category="Tutorial"] { background: #e0f2f1; color: #0e605f; }
-/* Transitions reuse the same five tints: the two collections never share a grid. */
+/* Transitions reuse the same five tints. */
 .pill[data-category="Match cut"] { background: #e7effc; color: #1b4f9c; }
 .pill[data-category="Whip pan"] { background: #f0e9fb; color: #5a32a3; }
 .pill[data-category="Jump cut"] { background: #e4f3e8; color: #1d6a39; }

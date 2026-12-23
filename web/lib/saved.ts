@@ -2,34 +2,32 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-// Which hooks and transitions the visitor has saved, keyed by savedKey() ("hook:<slug>", "transition:<slug>").
-// Two entries start out saved; the visitor's own choices are kept in localStorage, so tiles and the
-// detail page agree across pages.
+// Which hooks and transitions the visitor has saved, as savedKey()s ("hook:<slug>", "transition:<slug>"), newest
+// first. Kept in localStorage, so tiles, the detail page and the Collection tab agree across pages and tabs.
 const KEY = "hooked:saved";
 const listeners = new Set<() => void>();
-const defaults: Record<string, boolean> = {
-  "hook:ask-the-question": true,
-  "transition:hand-over-the-lens": true,
-};
 
-let cache: Record<string, boolean> | null = null;
+let cache: readonly string[] | null = null;
 
-function read(): Record<string, boolean> {
+// Stored as { "<key>": true }, oldest first.
+function read(): readonly string[] {
   if (cache) return cache;
   let own: Record<string, boolean> = {};
   try {
-    own = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    // Before transitions, keys were bare hook slugs.
-    own = Object.fromEntries(Object.entries(own).map(([k, v]) => [k.includes(":") ? k : `hook:${k}`, v]));
+    own = JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {};
   } catch {}
-  cache = { ...defaults, ...own };
+  cache = Object.entries(own)
+    .filter(([, on]) => on)
+    // Before transitions, keys were bare hook slugs.
+    .map(([k]) => (k.includes(":") ? k : `hook:${k}`))
+    .reverse();
   return cache;
 }
 
 function subscribe(fn: () => void) {
   listeners.add(fn);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
+    if (e.key === KEY || e.key === null) {
       cache = null;
       fn();
     }
@@ -41,20 +39,30 @@ function subscribe(fn: () => void) {
   };
 }
 
+function write(next: readonly string[]) {
+  cache = next;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(Object.fromEntries([...next].reverse().map((k) => [k, true]))));
+  } catch {}
+  listeners.forEach((l) => l());
+}
+
+// Undoes an unsave: puts the entry back where it was in the list.
+export function restoreSaved(id: string, index: number) {
+  const now = read();
+  if (!now.includes(id)) write(now.toSpliced(index, 0, id));
+}
+
 export function useSaved(id: string): [boolean, () => void] {
-  const saved = useSyncExternalStore(
-    subscribe,
-    () => read()[id] ?? false,
-    () => defaults[id] ?? false,
-  );
+  const saved = useSyncExternalStore(subscribe, () => read().includes(id), () => false);
   const toggle = useCallback(() => {
-    const next = { ...read(), [id]: !read()[id] };
-    cache = next;
-    try {
-      const own = Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== defaults[k]));
-      localStorage.setItem(KEY, JSON.stringify(own));
-    } catch {}
-    listeners.forEach((l) => l());
+    const now = read();
+    write(now.includes(id) ? now.filter((k) => k !== id) : [id, ...now]);
   }, [id]);
   return [saved, toggle];
+}
+
+// Every saved key, newest first. Null on the server, which can't know them.
+export function useSavedKeys(): readonly string[] | null {
+  return useSyncExternalStore<readonly string[] | null>(subscribe, read, () => null);
 }

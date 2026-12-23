@@ -6,7 +6,7 @@ import { toSeconds } from "@/lib/timecode";
 import s from "./detail.module.css";
 
 // The detail page's player: the full clip, playing silently on a loop as the sheet opens (browsers only allow
-// silent autoplay). "Tap for sound" turns the sound on. The bar along the bottom marks the moment the hook lands,
+// silent autoplay). "Turn on sound" does that. The bar along the bottom marks the moment the hook lands,
 // and can be clicked or dragged to see any part of the clip.
 export default function HookPlayer({ video, lands, name }: { video: EntryVideo; lands: string; name: string }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -117,7 +117,7 @@ export default function HookPlayer({ video, lands, name }: { video: EntryVideo; 
 
       <button type="button" className={s.sound} onClick={toggleSound} aria-pressed={!muted}>
         {muted ? <SpeakerOff /> : <SpeakerOn />}
-        {muted ? "Tap for sound" : "Sound on"}
+        {muted ? "Turn on sound" : "Sound on"}
       </button>
 
       <button type="button" className={s.playPause} onClick={togglePlay} aria-label={playing ? "Pause" : "Play"}>

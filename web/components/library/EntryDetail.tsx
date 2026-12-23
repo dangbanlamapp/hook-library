@@ -8,6 +8,7 @@ import { entryPhotoSrc, entryPhotoSrcSet } from "@/lib/photo";
 import BackLink from "./BackLink";
 import EntryTile from "./EntryTile";
 import HookPlayer from "./HookPlayer";
+import SheetFocus from "./SheetFocus";
 import { SaveButton } from "./HookActions";
 import EntryTags from "./EntryTags";
 import lib from "./library.module.css";
@@ -30,7 +31,8 @@ export default function EntryDetail({ entry: hook, more, total, pairs }: {
   // Styles: app/styles/transitions.css.
   return (
     <ViewTransition enter={sheetEnter} exit={sheetExit} default="none">
-      <main className={s.sheet}>
+      <main className={s.sheet} tabIndex={-1}>
+        <SheetFocus />
         <div className={s.sheetHead}>
           <BackLink kind={hook.kind} category={hook.category} />
         </div>
@@ -93,7 +95,7 @@ export default function EntryDetail({ entry: hook, more, total, pairs }: {
                 </div>
                 {/* A storyboard carries the film and edit directions shot by shot; otherwise the numbered steps. */}
                 {hook.storyboard ? (
-                  <Storyboard shots={hook.storyboard} lands={hook.at} />
+                  <Storyboard shots={hook.storyboard} lands={hook.at} kind={hook.kind} />
                 ) : (
                   <ol className={s.steps}>
                     {(hook.steps ?? []).map((step, i) => (

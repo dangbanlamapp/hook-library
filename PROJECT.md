@@ -39,7 +39,9 @@ Our own team, when planning, filming or editing short videos for TikTok, Instagr
   (for example `● 0:01.2`).
 - Closing an entry returns to the same spot in the library: same filter, scroll position and tiles loaded
   (`web/lib/libraryPlace.ts`).
-- Users can **save** entries. Saved entries are kept in the browser (localStorage) for now.
+- Users can **save** entries with the bookmark on a tile or the Save button on an entry. The **Collection** tab in the
+  top nav (`/collection`) has a live count and shows them, last saved first, filtered by All / Hooks / Transitions.
+  Saved entries are kept in the browser (localStorage) for now (`web/lib/saved.ts`).
 
 ### Entry detail
 Each hook or transition opens on its own page (`/hooks/[slug]`, `/transitions/[slug]`) with:
@@ -126,7 +128,7 @@ This is a **prototype**.
 - **Content:** 20 hooks and 10 transitions live in Sanity.
   Only *Ask the question* has a real video and final copy. The rest is draft copy with stand-in photographs
   (credited on `/credits`).
-- **Pages:** Hooks library (the front page), Transitions library, entry detail, credits, privacy, terms.
+- **Pages:** Hooks library (the front page), Transitions library, Collection (saved entries), entry detail, credits, privacy, terms.
   The marketing homepage is hidden: its code is kept in `web/components/HomePage.tsx`, but no page shows it.
 - **Not built yet:** deep filter, search, user accounts (saves only live in the browser).
 

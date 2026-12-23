@@ -1,23 +1,30 @@
 "use client";
 
-import { useSaved } from "@/lib/saved";
+import { useBookmark } from "./useBookmark";
 
 // Bookmark button on an entry's clip. Shares saved state with the detail page's Save button.
-// `id` is savedKey(entry) from lib/library.ts.
-export default function SaveToggle({ id, name, noun, className }: { id: string; name: string; noun: string; className?: string }) {
-  const [saved, toggle] = useSaved(id);
+// `id` is savedKey(entry) from lib/library.ts. `onUnsave` runs just before a saved entry is unsaved.
+export default function SaveToggle({ id, name, noun, className, onUnsave }: {
+  id: string;
+  name: string;
+  noun: string;
+  className?: string;
+  onUnsave?: () => void;
+}) {
+  const { saved, press, icon } = useBookmark(id);
   return (
     <button
       type="button"
       className={className}
       aria-pressed={saved}
-      aria-label={saved ? `Saved: ${name}` : `Save ${name}`}
+      aria-label={`Save ${name}`}
       title={saved ? "Saved" : `Save ${noun}`}
-      onClick={toggle}
+      onClick={() => {
+        if (saved) onUnsave?.();
+        press();
+      }}
     >
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M4 2.5h8v11L8 10.6 4 13.5z" strokeWidth="1.5" strokeLinejoin="round" />
-      </svg>
+      {icon}
     </button>
   );
 }

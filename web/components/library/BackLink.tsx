@@ -5,7 +5,7 @@ import { categoryHref, collections, type Kind } from "@/lib/library";
 import { returnToPlace, usePlace } from "@/lib/libraryPlace";
 import s from "./detail.module.css";
 
-// The way out of an entry's sheet. Opened from the library: back to the same spot in it (lib/libraryPlace.ts).
+// The way out of an entry's sheet. Opened from the library or the Collection tab: back to the same spot in it (lib/libraryPlace.ts).
 // Opened from a link: to the collection, or on a phone to the entry's category.
 export default function BackLink({ kind, category }: { kind: Kind; category: string }) {
   const c = collections[kind];
@@ -13,7 +13,7 @@ export default function BackLink({ kind, category }: { kind: Kind; category: str
   if (place) {
     return (
       <Link className={s.back} href={place.href} scroll={false} onClick={() => returnToPlace(kind)} transitionTypes={["sheet-close"]}>
-        <Arrow />{place.category ?? c.label}
+        <Arrow />{place.screen === "saved" ? "Collection" : place.category ?? c.label}
       </Link>
     );
   }
