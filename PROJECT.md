@@ -35,8 +35,9 @@ Our own team, when planning, filming or editing short videos for TikTok, Instagr
 
 ### Browse
 - Two collections: **Hooks** (`/`, the front page) and **Transitions** (`/transitions`).
-- A grid of tiles. Each tile plays a short, silent preview loop and shows the time the hook lands
-  (for example `● 0:01.2`).
+- A grid of tiles. Each tile shows a still image and the time the hook lands (for example `● 0:01.2`). On hover or
+  keyboard focus it plays the clip's opening in a silent loop, until a second after the moment (at least 3 seconds).
+  Nothing plays on its own.
 - Closing an entry returns to the same spot in the library: same filter, scroll position and tiles loaded
   (`web/lib/libraryPlace.ts`).
 - Users can **save** entries with the bookmark on a tile or the Save button on an entry. The **Collection** tab in the
@@ -91,9 +92,14 @@ dataset: anyone with the project ID can read published entries.
 Categories and tags are fixed lists. A new category goes in both `studio/schemaTypes/shared/options.ts` and
 `web/lib/catalogue/categories.ts`.
 
-Workflow for an editor:
-1. Upload the full clip as an MP4, or add a stand-in photo until there is one. The tile loops the start of the clip, up
-   to a second after the moment.
+**From a video, with AI:** in Claude Code, run `/add-video <file>` ([`.claude/skills/add-video/`](.claude/skills/add-video/)).
+It watches the clip, fills in every field, makes the tile's still and hover preview, and saves a draft for an editor to review.
+It never publishes. Guide for the team: [`ADD-A-VIDEO.md`](ADD-A-VIDEO.md). Its Sanity half is [`studio/scripts/add-video.ts`](studio/scripts/add-video.ts).
+
+Workflow for an editor, by hand:
+1. Upload the full clip as an MP4, or add a stand-in photo until there is one. Without a
+   still and preview, the tile shows the clip's first frame and plays its start on hover. Make both with the add-video
+   command ([`ADD-A-VIDEO.md`](ADD-A-VIDEO.md#fix-something)).
 2. Fill in the name, collection (hook or transition), category and the timestamp of the moment.
 3. Write *Why it works*, *When to use it* and the *Film / Edit* steps.
 4. Add filter tags (platform, niche, format, difficulty…).
@@ -107,7 +113,9 @@ Schemas: [`studio/schemaTypes/`](studio/schemaTypes/). The `video` shape below i
   kind: "hook" | "transition";
   category: string;        // "Questions"
   at: string;              // "0:01.2": when the hook lands / the cut happens
-  video?: { src: string }; // full clip with sound; the tile loops its start
+  video?: { src: string }; // full clip with sound; the tile plays its start if there is no preview
+  preview?: { src: string }; // silent loop the tile plays on hover: 0 to a second after the moment, at least 3 s
+  still?: { url: string; width: number; height: number }; // frame of the clip the tile shows at rest
   photo?: { url: string; width: number; height: number }; // stand-in until there is a video
   why: string;
   when: string;

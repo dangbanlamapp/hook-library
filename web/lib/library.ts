@@ -2,9 +2,9 @@
 // categories; they share the grid, tiles, detail sheet and saved state. Content: lib/content.ts (Sanity).
 
 import { hookCategories, transitionCategories } from "./catalogue/categories";
-import { objectives, type EntryContent, type EntryVideo } from "./catalogue/types";
+import { objectives, type EntryContent, type EntryPhoto, type EntryVideo } from "./catalogue/types";
 
-export type { EntryVideo };
+export type { EntryPhoto, EntryVideo };
 export const kinds = ["hook", "transition"] as const;
 export type Kind = (typeof kinds)[number];
 

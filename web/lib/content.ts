@@ -13,6 +13,8 @@ const QUERY = `*[_type in ["hook", "transition"] && defined(slug.current)] | ord
   objectives, industries, effort{ level, notes }, onCamera,
   "pairsWith": pairsWith[]->slug.current,
   "video": video.asset->{ "src": url },
+  "preview": preview.asset->{ "src": url },
+  "still": still.asset->{ url, "width": metadata.dimensions.width, "height": metadata.dimensions.height },
   "photo": photo.asset->{ url, "width": metadata.dimensions.width, "height": metadata.dimensions.height }
 }`;
 

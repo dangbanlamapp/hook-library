@@ -10,7 +10,6 @@ import {
 } from "@/lib/library";
 import { peekPlace, restorePlace, savePlace } from "@/lib/libraryPlace";
 import EntryTile from "./EntryTile";
-import PauseButton from "./PauseButton";
 import { PickedTagBar, TagMenu } from "./TagFilters";
 import s from "./library.module.css";
 
@@ -33,7 +32,6 @@ export default function LibraryScreen({ kind, entries, totals, pairNames }: {
   const groups = useMemo(() => tagGroups(entries, pairNames), [entries, pairNames]);
   const [tags, setTags] = useState<PickedTags>(() => readTags(groups, params));
   const [shown, setShown] = useState(() => peekPlace(kind)?.shown ?? PAGE_SIZE);
-  const [paused, setPaused] = useState(false);
 
   // Next keeps this page's state while an entry is open, so a link back with another filter ("See all", an
   // objective or industry pill) arrives as a new address, not a new page. Follow it.
@@ -99,8 +97,6 @@ export default function LibraryScreen({ kind, entries, totals, pairNames }: {
     show(filter, { ...tags, [f]: ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id] });
   }
 
-  const pause = <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} />;
-
   return (
     // The ink ground and the top nav come from app/(library)/layout.tsx.
     <div className={s.screen}>
@@ -155,7 +151,6 @@ export default function LibraryScreen({ kind, entries, totals, pairNames }: {
               </button>
             ))}
           </div>
-          <div className={s.pauseDesktop}>{pause}</div>
         </div>
 
         {groups.length > 0 && (
@@ -185,13 +180,12 @@ export default function LibraryScreen({ kind, entries, totals, pairNames }: {
 
         <div className={s.gridMeta}>
           <span>{list.length} {list.length === 1 ? c.singular : c.plural}</span>
-          {pause}
         </div>
 
         <ul ref={grid} className={s.grid} onClickCapture={rememberPlace}>
           {visible.map((h) => (
             <li key={h.slug}>
-              <EntryTile entry={h} paused={paused} />
+              <EntryTile entry={h} />
             </li>
           ))}
         </ul>

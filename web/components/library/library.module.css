@@ -135,14 +135,6 @@
 .filterCount { font: 500 12px/1.3 var(--font-mono); color: var(--muted); }
 .filterOn .filterCount { color: var(--lamp); }
 
-.pause {
-  display: inline-flex; align-items: center; gap: 6px; flex: none;
-  padding: 0; border: 0; background: none; cursor: pointer;
-  font: 400 14px/1.2 var(--font-text); color: var(--muted);
-}
-.pause:hover { color: var(--ink); }
-.pause svg { width: 20px; height: 20px; }
-
 .gridMeta { display: none; }
 
 /* One menu per kind of tag, under the categories (TagFilters.tsx). Plain text under a hairline, not pills: the
@@ -335,7 +327,7 @@
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-.filter:focus-visible, .tagButton:focus-visible, .chip:focus-visible, .clearAll:focus-visible, .pause:focus-visible, .moreBtn:focus-visible, .navItem:focus-visible, .logo:focus-visible, .menuBtn:focus-visible {
+.filter:focus-visible, .tagButton:focus-visible, .chip:focus-visible, .clearAll:focus-visible, .moreBtn:focus-visible, .navItem:focus-visible, .logo:focus-visible, .menuBtn:focus-visible {
   outline: 2px solid var(--rec); outline-offset: 2px;
 }
 
@@ -364,7 +356,6 @@
 
   .sheet { margin-top: -24px; padding: 20px var(--pad) 40px; border-radius: 20px 20px 0 0; }
   .filters { margin-right: calc(var(--pad) * -1); padding-right: var(--pad); }
-  .pauseDesktop { display: none; }
   .gridMeta {
     display: flex; justify-content: space-between; align-items: center; margin-top: 16px;
     font: 400 14px/1.2 var(--font-text); color: var(--muted);

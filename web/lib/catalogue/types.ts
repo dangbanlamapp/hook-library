@@ -2,7 +2,7 @@
 // (studio/schemaTypes/), as lib/content.ts returns them. lib/library.ts holds what differs between the collections.
 
 // The clip an editor uploaded to Sanity: an MP4 with sound, served as uploaded. The detail page plays all of it; the
-// tile loops its start, silently (components/library/PreviewLoop.tsx).
+// tile shows a still and plays the opening on hover (components/library/PreviewLoop.tsx).
 export type EntryVideo = { src: string };
 
 // What a video is for. A fixed set so it can become a library filter; keep it to these five.
@@ -33,6 +33,8 @@ export type EntryContent = {
   at: string; // m:ss.t: when a hook lands, or when a transition cuts
   photo?: EntryPhoto; // stand-in photograph, shown while the entry has no video
   video?: EntryVideo; // the entry's own clip; when set it replaces the photo on the tile and the detail page
+  preview?: EntryVideo; // the silent opening the tile plays on hover: from the start to a second after the moment
+  still?: EntryPhoto; // a frame of the clip: what the tile shows at rest
   why: string;
   when: string;
   howIntro?: string;

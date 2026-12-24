@@ -34,6 +34,11 @@ The app reads published content from Sanity, so no database or token is needed. 
 **The site has no login yet.** Anyone with the address can open it. Search engines are asked not to index it, which
 does not restrict access. Share the link only with people who should see it.
 
+## Add a video
+
+In Claude Code, run `/add-video <file>`. It fills in every field and saves a draft for you to review.
+Steps and one-time setup: [ADD-A-VIDEO.md](ADD-A-VIDEO.md).
+
 ## The CMS (Sanity Studio)
 
 The Studio is separate from the website and does not run on DigitalOcean. Editors need to be invited to the Sanity

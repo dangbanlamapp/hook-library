@@ -6,6 +6,7 @@
     "dev": "sanity dev",
     "build": "sanity build",
     "deploy": "sanity deploy",
+    "add-video": "sanity exec scripts/add-video.ts --with-user-token --",
     "typecheck": "tsc --noEmit",
     "validate": "sanity schema validate"
   },
@@ -17,6 +18,7 @@
     "styled-components": "^6.7.0"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "typescript": "^5.9.3"
   }

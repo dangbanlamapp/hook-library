@@ -28,6 +28,15 @@ export function entryFields({ categories, atTitle }: { categories: string[]; atT
       validation: (r) => r.custom(checkVideo),
     }),
     defineField({
+      name: "preview", type: "file", group: "clip", options: { accept: "video/mp4" },
+      description: "The silent loop the library tile plays on hover: the start of the clip until a second after the moment, at least 3 seconds. Made by the add-video skill. After changing the clip or the moment, make it again. Without one, the tile plays the same part of the full clip.",
+      validation: (r) => r.custom(checkVideo),
+    }),
+    defineField({
+      name: "still", type: "image", group: "clip", options: { accept: "image/*" },
+      description: "The frame of the clip that the library tile shows until you hover over it. Made by the add-video skill. Choose a sharp frame that shows the technique at a glance. Without one, the tile shows the first frame of the video.",
+    }),
+    defineField({
       name: "photo", title: "Stand-in photo", type: "image", group: "clip",
       description: "Vertical photo, shown only while the entry has no video.",
       validation: (r) =>

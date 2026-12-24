@@ -19,6 +19,7 @@ export type Place = {
 const places: Partial<Record<Kind, Place>> = {};
 const listeners = new Set<() => void>();
 let returning: Kind | null = null;
+let restoringFocus = false;
 
 // `forKinds`: the kinds of entry that close back to this place.
 export function savePlace(forKinds: readonly Kind[], place: Place) {
@@ -48,13 +49,20 @@ export function restorePlace(...forKinds: Kind[]) {
   if (!place) return;
   returning = null;
   window.scrollTo({ top: place.y, behavior: "instant" });
+  restoringFocus = true;
   // Other screens can still be in the page, hidden: take the tile that shows.
   [...document.querySelectorAll<HTMLAnchorElement>("main a")]
     .find((a) => a.getAttribute("href") === place.entry && a.checkVisibility())
     ?.focus({ preventScroll: true });
+  restoringFocus = false;
   // The nav may be off screen again; then it slides away with the sheet (app/styles/transitions.css).
   const nav = document.querySelector("[data-library-topbar]");
   document.documentElement.toggleAttribute("data-nav-away", !!nav && nav.getBoundingClientRect().bottom <= 0);
+}
+
+// True while restorePlace gives a tile its focus back: it should not start playing for that (EntryTile).
+export function isRestoringFocus() {
+  return restoringFocus;
 }
 
 function subscribe(fn: () => void) {
