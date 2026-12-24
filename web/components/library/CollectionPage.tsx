@@ -16,10 +16,11 @@ export function collectionMetadata(kind: Kind): Metadata {
 }
 
 export async function CollectionPage({ kind }: { kind: Kind }) {
-  const [entries, totals] = await Promise.all([entriesOf(kind), countsByKind()]);
+  const [entries, totals, transitions] = await Promise.all([entriesOf(kind), countsByKind(), entriesOf("transition")]);
+  const pairNames = Object.fromEntries(transitions.map((t) => [t.slug, t.name]));
   return (
     <Backdrop>
-      <LibraryScreen kind={kind} entries={entries} totals={totals} />
+      <LibraryScreen kind={kind} entries={entries} totals={totals} pairNames={pairNames} />
     </Backdrop>
   );
 }

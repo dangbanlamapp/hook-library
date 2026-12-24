@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { categoryHref, entryHref, tagHref, type Entry } from "@/lib/library";
+import { categoryHref, effortWord, entryHref, tagHref, type Entry } from "@/lib/library";
 import TagLinks from "./TagLinks";
 import lib from "./library.module.css";
 import s from "./detail.module.css";
 
-// Every tag of an entry in one place, one row per kind, each with its own icon. The tinted and outlined pills open
-// the library filtered to similar entries; the grey ones are facts. A row only shows when the entry has the tag.
+// Every tag of an entry in one place, one row per kind, each with its own icon. Each tag opens the library filtered
+// to similar entries, except a paired transition, which opens its own page. A row only shows when the entry has the tag.
 export default function EntryTags({ entry: e, pairs }: { entry: Entry; pairs: Entry[] }) {
   return (
     <section className={s.block}>
@@ -34,20 +34,26 @@ export default function EntryTags({ entry: e, pairs }: { entry: Entry; pairs: En
         )}
         {e.effort && (
           <Row icon="effort" label="Effort">
-            <span className={s.effort}>
+            <Link
+              className={`${s.tagLink} ${s.effort}`}
+              href={tagHref(e.kind, "effort", effortWord[e.effort.level])}
+              transitionTypes={["sheet-close"]}
+            >
               <span className={s.effortBar} role="img" aria-label={`${effortWord[e.effort.level]}: ${e.effort.level} of 3`}>
                 {[1, 2, 3].map((n) => (
                   <i key={n} data-on={n <= e.effort!.level || undefined} />
                 ))}
               </span>
               <span aria-hidden="true">{effortWord[e.effort.level]}</span>
-            </span>
-            <Facts items={e.effort.notes} />
+            </Link>
+            {e.effort.notes.length > 0 && (
+              <TagLinks label="Setup" tags={e.effort.notes.map((n) => ({ label: n, href: tagHref(e.kind, "setup", n) }))} />
+            )}
           </Row>
         )}
         {e.onCamera && (
           <Row icon="camera" label="On camera">
-            <Facts items={e.onCamera} />
+            <TagLinks label="On camera" tags={e.onCamera.map((o) => ({ label: o, href: tagHref(e.kind, "camera", o) }))} />
           </Row>
         )}
         {pairs.length > 0 && (
@@ -59,8 +65,6 @@ export default function EntryTags({ entry: e, pairs }: { entry: Entry; pairs: En
     </section>
   );
 }
-
-const effortWord = { 1: "Easy", 2: "Medium", 3: "Hard" } as const;
 
 // Line icons on a 20px grid.
 const icons = {
@@ -81,16 +85,5 @@ function Row({ icon, label, children }: { icon: keyof typeof icons; label: strin
       </dt>
       <dd>{children}</dd>
     </div>
-  );
-}
-
-// Grey tags: facts, not links.
-function Facts({ items }: { items: string[] }) {
-  return (
-    <ul className={s.tags}>
-      {items.map((t) => (
-        <li key={t}>{t}</li>
-      ))}
-    </ul>
   );
 }

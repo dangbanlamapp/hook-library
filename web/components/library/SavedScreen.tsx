@@ -7,7 +7,6 @@ import { collections, kinds, savedHref, savedKey, type Entry, type Kind } from "
 import { restorePlace, savePlace } from "@/lib/libraryPlace";
 import { restoreSaved, useSavedKeys } from "@/lib/saved";
 import EntryTile from "./EntryTile";
-import PauseButton from "./PauseButton";
 import s from "./library.module.css";
 
 // The nav's Collection tab (/collection): the hooks and transitions saved in this browser, last saved first.
@@ -22,7 +21,6 @@ export default function SavedScreen({ entries }: { entries: Entry[] }) {
     setSeen(asked);
     setFilter(asked);
   }
-  const [paused, setPaused] = useState(false);
 
   const keys = useSavedKeys();
   const byKey = new Map(entries.map((e) => [savedKey(e), e]));
@@ -82,8 +80,6 @@ export default function SavedScreen({ entries }: { entries: Entry[] }) {
     });
   }
 
-  const pause = <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} />;
-
   return (
     <div className={s.screen}>
       <header className={s.masthead}>
@@ -107,7 +103,6 @@ export default function SavedScreen({ entries }: { entries: Entry[] }) {
               </button>
             ))}
           </div>
-          {list.length > 0 && <div className={s.pauseDesktop}>{pause}</div>}
         </div>
 
         <ul ref={grid} className={s.grid} onClickCapture={rememberPlace}>
@@ -115,7 +110,6 @@ export default function SavedScreen({ entries }: { entries: Entry[] }) {
             <li key={savedKey(e)}>
               <EntryTile
                 entry={e}
-                paused={paused}
                 onUnsave={() => unsaved(e)}
               />
             </li>

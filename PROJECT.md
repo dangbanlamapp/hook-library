@@ -35,8 +35,9 @@ Our own team, when planning, filming or editing short videos for TikTok, Instagr
 
 ### Browse
 - Two collections: **Hooks** (`/`, the front page) and **Transitions** (`/transitions`).
-- A grid of tiles. Each tile plays a short, silent preview loop and shows the time the hook lands
-  (for example `● 0:01.2`).
+- A grid of tiles. Each tile shows a still image and the time the hook lands (for example `● 0:01.2`). On hover or
+  keyboard focus it plays the clip's opening in a silent loop, until a second after the moment (at least 3 seconds).
+  Nothing plays on its own.
 - Closing an entry returns to the same spot in the library: same filter, scroll position and tiles loaded
   (`web/lib/libraryPlace.ts`).
 - Users can **save** entries with the bookmark on a tile or the Save button on an entry. The **Collection** tab in the
@@ -50,21 +51,25 @@ Each hook or transition opens on its own page (`/hooks/[slug]`, `/transitions/[s
 |---|---|
 | **Why it works** | The psychology behind it, such as an open loop, curiosity, discomfort or a promised payoff. |
 | **When to use it** | The formats and niches it suits, and when to skip it. |
-| **Tags** | Every tag in one place: category, goal, industry, effort, on camera and paired transitions. Category, goal and industry open the library filtered to similar entries. |
+| **Tags** | Every tag in one place: category, goal, industry, effort, on camera and paired transitions. Each tag opens the library filtered to similar entries; a paired transition opens its own page. |
 | **How to make it** | A storyboard: one card per shot, each with what to say, what's on screen, and how to **film** and **edit** it. Entries without a storyboard yet show a list of **Film:** and **Edit:** steps. |
 | **The moment** | The exact timestamp where the hook lands or the transition cuts. |
 | **The clip** | The full example video with sound. |
 
 ### Filter system
-**Now:** filter by category, with a count for each category. The filter is kept in the URL (`?category=…`),
-so a filtered view can be shared as a link.
+**Now:** pick one category, then narrow it with the tag menus: Goal, Industry, Effort, Setup (the effort notes, such
+as "Phone only"), On camera and Pairs with. Tags in the same menu widen the result (Beauty *or* Fitness); different
+menus narrow it (Beauty *and* Educate). Every choice shows how many entries it leaves. The filters are kept in the
+URL (`?category=…&objective=…&industry=…`), so a filtered view can be shared as a link.
+
+The menus list only the tags that published entries use, so a new tag appears by itself, and a collection without
+tags shows only its categories. Code: `web/lib/library.ts` and `web/components/library/TagFilters.tsx`.
 
 - Hook categories: Questions, POV, Before / after, Hot take, Tutorial
 - Transition categories: Match cut, Whip pan, Jump cut, Mask, Speed ramp
 
-**Planned (deep filter):** combine several filters at once, such as:
+**Planned (deep filter):** more kinds of tag, such as:
 - Platform (TikTok, Reels, Shorts)
-- Niche or industry (beauty, food, tech, fitness, B2B…)
 - Format (talking head, faceless, voiceover, B-roll, tutorial)
 - Difficulty and gear needed (phone only, gimbal, lighting)
 - Hook length or time to land
@@ -87,9 +92,14 @@ dataset: anyone with the project ID can read published entries.
 Categories and tags are fixed lists. A new category goes in both `studio/schemaTypes/shared/options.ts` and
 `web/lib/catalogue/categories.ts`.
 
-Workflow for an editor:
-1. Upload the full clip as an MP4, or add a stand-in photo until there is one. The tile loops the start of the clip, up
-   to a second after the moment.
+**From a video, with AI:** in Claude Code, run `/add-video <file>` ([`.claude/skills/add-video/`](.claude/skills/add-video/)).
+It watches the clip, fills in every field, makes the tile's still and hover preview, and saves a draft for an editor to review.
+It never publishes. Guide for the team: [`ADD-A-VIDEO.md`](ADD-A-VIDEO.md). Its Sanity half is [`studio/scripts/add-video.ts`](studio/scripts/add-video.ts).
+
+Workflow for an editor, by hand:
+1. Upload the full clip as an MP4, or add a stand-in photo until there is one. Without a
+   still and preview, the tile shows the clip's first frame and plays its start on hover. Make both with the add-video
+   command ([`ADD-A-VIDEO.md`](ADD-A-VIDEO.md#fix-something)).
 2. Fill in the name, collection (hook or transition), category and the timestamp of the moment.
 3. Write *Why it works*, *When to use it* and the *Film / Edit* steps.
 4. Add filter tags (platform, niche, format, difficulty…).
@@ -103,7 +113,9 @@ Schemas: [`studio/schemaTypes/`](studio/schemaTypes/). The `video` shape below i
   kind: "hook" | "transition";
   category: string;        // "Questions"
   at: string;              // "0:01.2": when the hook lands / the cut happens
-  video?: { src: string }; // full clip with sound; the tile loops its start
+  video?: { src: string }; // full clip with sound; the tile plays its start if there is no preview
+  preview?: { src: string }; // silent loop the tile plays on hover: 0 to a second after the moment, at least 3 s
+  still?: { url: string; width: number; height: number }; // frame of the clip the tile shows at rest
   photo?: { url: string; width: number; height: number }; // stand-in until there is a video
   why: string;
   when: string;
@@ -130,7 +142,7 @@ This is a **prototype**.
   (credited on `/credits`).
 - **Pages:** Hooks library (the front page), Transitions library, Collection (saved entries), entry detail, credits, privacy, terms.
   The marketing homepage is hidden: its code is kept in `web/components/HomePage.tsx`, but no page shows it.
-- **Not built yet:** deep filter, search, user accounts (saves only live in the browser).
+- **Not built yet:** the planned filters above (platform, format, mood…), search, user accounts (saves only live in the browser).
 
 ## Design
 
@@ -176,6 +188,6 @@ Open <http://localhost:3000>. To edit content, run the same commands in `studio/
 ## Roadmap
 
 1. **Content:** replace the draft entries and stand-in photos with real clips and final copy.
-2. **Deep filter:** add multi-select filters, tags, search and sorting.
+2. **Deep filter:** add the planned kinds of tag, search and sorting.
 3. **Accounts:** sign-in for the team, so saved entries follow the user across devices. Collections or boards later.
 4. **Growth:** new entries each week, "trending" hooks, and per-platform guides.

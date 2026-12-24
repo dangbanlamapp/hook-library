@@ -1,40 +1,46 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { collections, entryHref, savedKey, type Entry } from "@/lib/library";
-import { entryPhotoSrc, entryPhotoSrcSet } from "@/lib/photo";
+import { isRestoringFocus } from "@/lib/libraryPlace";
 import CategoryPill from "./CategoryPill";
 import SaveToggle from "./SaveToggle";
 import PreviewLoop from "./PreviewLoop";
+import TileImage from "./TileImage";
 import s from "./library.module.css";
 
-// An entry card (hook or transition): 9:16 clip (red dot on hover or focus, save button), name, landing time and category pill.
+// An entry card (hook or transition): 9:16 clip (a still that plays on hover or keyboard focus, with a red dot; save
+// button), name, landing time and category pill.
 // The link sits on the name and stretches over the whole card, so the save button is not nested in it.
-export default function EntryTile({ entry: hook, paused = false, onUnsave }: {
+export default function EntryTile({ entry: hook, onUnsave }: {
   entry: Entry;
-  paused?: boolean;
   onUnsave?: () => void;
 }) {
   const c = collections[hook.kind];
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  // Next keeps this page, and its state, while an entry is open: come back to a tile at rest.
+  useEffect(() => () => {
+    setHovered(false);
+    setFocused(false);
+  }, []);
+
   return (
-    <article className={s.tile}>
+    <article
+      className={s.tile}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      // Keyboard focus only: not a click on the save button, nor the focus given back when an entry closes.
+      onFocus={(e) => setFocused(e.target.matches(":focus-visible") && !isRestoringFocus())}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
+    >
       <div className={s.clip}>
         {hook.video ? (
-          <PreviewLoop video={hook.video} at={hook.at} paused={paused} />
-        ) : hook.photo && (
-          <img
-            src={entryPhotoSrc(hook.photo)}
-            srcSet={entryPhotoSrcSet(hook.photo)}
-            sizes="(max-width: 639px) 45vw, (max-width: 1023px) 30vw, 290px"
-            alt=""
-            width={hook.photo.width}
-            height={hook.photo.height}
-            loading="lazy"
-            decoding="async"
-            data-source="stand-in"
-          />
-        )}
-        {!paused && <span className={s.momentDot} aria-hidden="true" />}
+          <PreviewLoop video={hook.video} preview={hook.preview} still={hook.still} at={hook.at} active={hovered || focused} />
+        ) : hook.photo && <TileImage image={hook.photo} standIn />}
+        <span className={s.momentDot} aria-hidden="true" />
         <SaveToggle id={savedKey(hook)} name={hook.name} noun={c.singular} className={s.save} onUnsave={onUnsave} />
       </div>
       <div className={s.body}>
