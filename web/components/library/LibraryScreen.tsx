@@ -5,12 +5,13 @@ import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  collections, hasTag, isCategory, kinds, libraryHref, MORE_STEP, PAGE_SIZE, readTag, tagFilterLabel,
-  type ActiveTag, type Entry, type Kind,
+  collections, hasTag, hasTags, isCategory, kinds, libraryHref, MORE_STEP, PAGE_SIZE, readTags, tagGroups,
+  type Entry, type Kind, type PickedTags, type TagFilter,
 } from "@/lib/library";
 import { peekPlace, restorePlace, savePlace } from "@/lib/libraryPlace";
 import EntryTile from "./EntryTile";
 import PauseButton from "./PauseButton";
+import { PickedTagBar, TagMenu } from "./TagFilters";
 import s from "./library.module.css";
 
 // "All" or one of the collection's categories.
@@ -18,17 +19,19 @@ type Filter = string;
 
 // "01 Library · All" (desktop) and "06 Library · Mobile" from design/hooked-design-system.figcraft. One screen per
 // collection (/, /transitions): the collection switch, then the collection's own category filters and grid.
-export default function LibraryScreen({ kind, entries, totals }: {
+export default function LibraryScreen({ kind, entries, totals, pairNames }: {
   kind: Kind;
   entries: Entry[];
   totals: Record<Kind, number>; // entries in each collection, for the switch
+  pairNames: Record<string, string>; // transition names by slug, for the "Pairs with" filter
 }) {
   const c = collections[kind];
   const params = useSearchParams();
   const initial = params.get("category");
   const [filter, setFilter] = useState<Filter>(isCategory(kind, initial) ? initial : "All");
-  // An objective or industry from a detail page's pills (?objective=, ?industry=). It narrows every category.
-  const [tag, setTag] = useState<ActiveTag | null>(() => readTag(entries, params));
+  // The tags picked in the menus, or by a detail page's pills. They narrow every category.
+  const groups = useMemo(() => tagGroups(entries, pairNames), [entries, pairNames]);
+  const [tags, setTags] = useState<PickedTags>(() => readTags(groups, params));
   const [shown, setShown] = useState(() => peekPlace(kind)?.shown ?? PAGE_SIZE);
   const [paused, setPaused] = useState(false);
 
@@ -39,17 +42,22 @@ export default function LibraryScreen({ kind, entries, totals }: {
   if (query !== seenQuery) {
     setSeenQuery(query);
     setFilter(isCategory(kind, initial) ? initial : "All");
-    setTag(readTag(entries, params));
+    setTags(readTags(groups, params));
   }
 
-  const tagged = useMemo(() => entries.filter((e) => hasTag(e, tag)), [entries, tag]);
+  const tagged = useMemo(() => entries.filter((e) => hasTags(e, tags)), [entries, tags]);
   const counts = useMemo(() => {
     const n: Record<string, number> = { All: tagged.length };
     for (const e of tagged) n[e.category] = (n[e.category] ?? 0) + 1;
     return n;
   }, [tagged]);
 
+  const category = filter === "All" ? null : filter;
   const list = filter === "All" ? tagged : tagged.filter((e) => e.category === filter);
+  const anyTag = Object.values(tags).some((ids) => ids.length > 0);
+  // How many entries a tag shows together with the category and the other kinds of tag picked.
+  const countTag = (filter: TagFilter, id: string) =>
+    entries.filter((e) => (category === null || e.category === category) && hasTags(e, tags, filter) && hasTag(e, filter, id)).length;
   const visible = list.slice(0, shown);
   const more = Math.min(MORE_STEP, list.length - visible.length);
 
@@ -63,11 +71,11 @@ export default function LibraryScreen({ kind, entries, totals }: {
     if (!link) return;
     savePlace([kind], {
       screen: "library",
-      href: libraryHref(kind, filter === "All" ? null : filter, tag),
+      href: libraryHref(kind, category, tags),
       entry: link.getAttribute("href"),
       y: window.scrollY,
       shown,
-      category: filter === "All" ? null : filter,
+      category,
     });
   }
 
@@ -78,17 +86,17 @@ export default function LibraryScreen({ kind, entries, totals }: {
     grid.current?.children[visible.length]?.querySelector("a")?.focus({ preventScroll: true });
   }
 
-  function pick(f: Filter) {
+  // Keeps the address in step so a filtered view can be linked to (the entry pages' back links and pills do).
+  function show(f: Filter, picked: PickedTags) {
     setFilter(f);
+    setTags(picked);
     setShown(PAGE_SIZE);
-    // Keep the address in step so a filtered view can be linked to (the entry pages' back links and pills do).
-    window.history.replaceState(null, "", libraryHref(kind, f === "All" ? null : f, tag));
+    window.history.replaceState(null, "", libraryHref(kind, f === "All" ? null : f, picked));
   }
 
-  function clearTag() {
-    setTag(null);
-    setShown(PAGE_SIZE);
-    window.history.replaceState(null, "", libraryHref(kind, filter === "All" ? null : filter, null));
+  function toggleTag(f: TagFilter, id: string) {
+    const ids = tags[f] ?? [];
+    show(filter, { ...tags, [f]: ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id] });
   }
 
   const pause = <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} />;
@@ -131,6 +139,7 @@ export default function LibraryScreen({ kind, entries, totals }: {
 
       <main className={s.sheet}>
         <div className={s.filterBar}>
+          <span className={s.filterLabel} aria-hidden="true">Category</span>
           <div className={s.filters} role="group" aria-label="Filter by category">
             {["All", ...c.categories].map((f) => (
               <button
@@ -138,7 +147,7 @@ export default function LibraryScreen({ kind, entries, totals }: {
                 type="button"
                 className={f === filter ? `${s.filter} ${s.filterOn}` : s.filter}
                 aria-pressed={f === filter}
-                onClick={() => pick(f)}
+                onClick={() => show(f, tags)}
               >
                 {f === filter && <span className={s.dot} aria-hidden="true" />}
                 {f}
@@ -149,16 +158,29 @@ export default function LibraryScreen({ kind, entries, totals }: {
           <div className={s.pauseDesktop}>{pause}</div>
         </div>
 
-        {tag && (
-          <div className={s.tagBar}>
-            <span className={s.tagBarLabel}>{tagFilterLabel[tag.filter]}</span>
-            <button type="button" className={`${s.filter} ${s.filterOn}`} onClick={clearTag} aria-label={`Clear ${tagFilterLabel[tag.filter].toLowerCase()} filter: ${tag.value}`}>
-              <span className={s.dot} aria-hidden="true" />
-              {tag.value}
-              <svg className={s.tagClear} viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3L3 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-            </button>
-            <span className={s.tagBarCount}>{tagged.length} {tagged.length === 1 ? c.singular : c.plural}</span>
+        {groups.length > 0 && (
+          <div className={s.tagMenus} role="group" aria-label="Filter by tag">
+            <span className={s.filterLabel} aria-hidden="true">Tags</span>
+            {groups.map((g) => (
+              <TagMenu
+                key={g.filter}
+                group={g}
+                picked={tags[g.filter] ?? []}
+                count={(id) => countTag(g.filter, id)}
+                onToggle={(id) => toggleTag(g.filter, id)}
+              />
+            ))}
           </div>
+        )}
+
+        {anyTag && (
+          <PickedTagBar
+            groups={groups}
+            picked={tags}
+            total={`${list.length} ${list.length === 1 ? c.singular : c.plural}`}
+            onRemove={toggleTag}
+            onClear={() => show(filter, {})}
+          />
         )}
 
         <div className={s.gridMeta}>
@@ -174,10 +196,12 @@ export default function LibraryScreen({ kind, entries, totals }: {
           ))}
         </ul>
 
-        {list.length === 0 && tag && (
+        {list.length === 0 && anyTag && (
           <p className={s.empty}>
-            No {filter === "All" ? "" : `${filter.toLowerCase()} `}{c.plural} for {tag?.value} yet.{" "}
-            <button type="button" onClick={() => pick("All")}>Show all {tag?.value} {c.plural}</button>
+            No {category ? `${category} ` : ""}{c.plural} have these tags yet.{" "}
+            {category && tagged.length > 0
+              ? <button type="button" onClick={() => show("All", tags)}>Show them in all categories</button>
+              : <button type="button" onClick={() => show(filter, {})}>Clear the tags</button>}
           </p>
         )}
 

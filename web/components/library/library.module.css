@@ -12,6 +12,7 @@
   --soft: #f2f2f2;
   --rec: #d9251b;
   --pad: 28px;
+  --filter-label: 92px;
   background: var(--ink);
   color: var(--ink);
   font-family: var(--font-text);
@@ -118,7 +119,9 @@
   flex: 1; width: 100%;
 }
 
-.filterBar { display: flex; align-items: center; gap: 8px; }
+.filterBar { display: flex; align-items: center; }
+/* Names a row of filters. One width, so the choices of every row start on the same line. */
+.filterLabel { flex: none; width: var(--filter-label); font: 500 14px/1.2 var(--font-text); color: var(--ink); }
 .filters { display: flex; gap: 8px; flex: 1; min-width: 0; }
 
 .filter {
@@ -142,12 +145,57 @@
 
 .gridMeta { display: none; }
 
-/* The objective or industry the library is narrowed to (from a detail page's pills). Active pill style; clicking
-   it clears the tag. */
-.tagBar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
-.tagBarLabel { font: 400 14px/1.2 var(--font-text); color: var(--muted); }
+/* One menu per kind of tag, under the categories (TagFilters.tsx). Plain text under a hairline, not pills: the
+   categories lead, and these narrow them. */
+.tagMenus {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line);
+}
+.tagMenus .filterLabel { margin-right: -14px; } /* the first menu's text, not its padding, meets the line */
+.tagMenu { position: relative; }
+.tagButton {
+  display: inline-flex; align-items: center; gap: 6px; height: 33px; padding: 0 10px;
+  border: 0; border-radius: 8px; background: none; color: var(--ink);
+  font: 400 14px/1.2 var(--font-text); cursor: pointer;
+}
+@media (hover: hover) { .tagButton:hover { background: var(--soft); } }
+.tagButton[aria-expanded="true"] { background: var(--soft); }
+.chevron { flex: none; width: 12px; height: 12px; color: var(--muted); }
+.tagButton[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.tagPicked { font-weight: 500; }
+.tagPicked .filterCount { color: var(--ink); }
+
+.tagPanel {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 3; /* over the tiles' save buttons */
+  min-width: 220px; max-height: 340px; overflow-y: auto; padding: 6px;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--paper);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .14);
+}
+.tagOption {
+  display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 10px;
+  font: 400 14px/1.2 var(--font-text); color: var(--ink); white-space: nowrap; cursor: pointer;
+}
+.tagOption input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--ink); cursor: inherit; }
+.tagOption .filterCount { margin-left: auto; padding-left: 16px; }
+.tagOption:has(:disabled) { color: var(--muted); cursor: default; }
+@media (hover: hover) { .tagOption:not(:has(:disabled)):hover { background: var(--soft); } }
+.tagOption:has(:focus-visible) { outline: 2px solid var(--rec); outline-offset: -2px; }
+.tagOption input:focus-visible { outline: none; }
+
+/* The tags picked, each a button that takes it away. Grey and square-cornered, so none reads as the active category. */
+.tagBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-left: var(--filter-label); }
 .tagBarCount { font: 500 12px/1.3 var(--font-mono); color: var(--muted); }
-.tagClear { width: 12px; height: 12px; margin-left: 2px; color: var(--lamp); }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 10px;
+  border: 0; border-radius: 8px; background: var(--soft); color: var(--ink);
+  font: 400 14px/1.2 var(--font-text); cursor: pointer;
+}
+@media (hover: hover) { .chip:hover { background: var(--line); } }
+.tagClear { width: 12px; height: 12px; color: var(--muted); }
+.clearAll {
+  height: 33px; padding: 0 8px; border: 0; background: none; cursor: pointer;
+  font: 400 14px/1.2 var(--font-text); color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
+}
 
 .empty { margin: 32px 0 0; font: 400 16px/1.5 var(--font-text); color: var(--muted); }
 .empty :is(button, a) {
@@ -287,7 +335,7 @@
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-.filter:focus-visible, .pause:focus-visible, .moreBtn:focus-visible, .navItem:focus-visible, .logo:focus-visible, .menuBtn:focus-visible {
+.filter:focus-visible, .tagButton:focus-visible, .chip:focus-visible, .clearAll:focus-visible, .pause:focus-visible, .moreBtn:focus-visible, .navItem:focus-visible, .logo:focus-visible, .menuBtn:focus-visible {
   outline: 2px solid var(--rec); outline-offset: 2px;
 }
 

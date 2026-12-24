@@ -50,21 +50,25 @@ Each hook or transition opens on its own page (`/hooks/[slug]`, `/transitions/[s
 |---|---|
 | **Why it works** | The psychology behind it, such as an open loop, curiosity, discomfort or a promised payoff. |
 | **When to use it** | The formats and niches it suits, and when to skip it. |
-| **Tags** | Every tag in one place: category, goal, industry, effort, on camera and paired transitions. Category, goal and industry open the library filtered to similar entries. |
+| **Tags** | Every tag in one place: category, goal, industry, effort, on camera and paired transitions. Each tag opens the library filtered to similar entries; a paired transition opens its own page. |
 | **How to make it** | A storyboard: one card per shot, each with what to say, what's on screen, and how to **film** and **edit** it. Entries without a storyboard yet show a list of **Film:** and **Edit:** steps. |
 | **The moment** | The exact timestamp where the hook lands or the transition cuts. |
 | **The clip** | The full example video with sound. |
 
 ### Filter system
-**Now:** filter by category, with a count for each category. The filter is kept in the URL (`?category=…`),
-so a filtered view can be shared as a link.
+**Now:** pick one category, then narrow it with the tag menus: Goal, Industry, Effort, Setup (the effort notes, such
+as "Phone only"), On camera and Pairs with. Tags in the same menu widen the result (Beauty *or* Fitness); different
+menus narrow it (Beauty *and* Educate). Every choice shows how many entries it leaves. The filters are kept in the
+URL (`?category=…&objective=…&industry=…`), so a filtered view can be shared as a link.
+
+The menus list only the tags that published entries use, so a new tag appears by itself, and a collection without
+tags shows only its categories. Code: `web/lib/library.ts` and `web/components/library/TagFilters.tsx`.
 
 - Hook categories: Questions, POV, Before / after, Hot take, Tutorial
 - Transition categories: Match cut, Whip pan, Jump cut, Mask, Speed ramp
 
-**Planned (deep filter):** combine several filters at once, such as:
+**Planned (deep filter):** more kinds of tag, such as:
 - Platform (TikTok, Reels, Shorts)
-- Niche or industry (beauty, food, tech, fitness, B2B…)
 - Format (talking head, faceless, voiceover, B-roll, tutorial)
 - Difficulty and gear needed (phone only, gimbal, lighting)
 - Hook length or time to land
@@ -130,7 +134,7 @@ This is a **prototype**.
   (credited on `/credits`).
 - **Pages:** Hooks library (the front page), Transitions library, Collection (saved entries), entry detail, credits, privacy, terms.
   The marketing homepage is hidden: its code is kept in `web/components/HomePage.tsx`, but no page shows it.
-- **Not built yet:** deep filter, search, user accounts (saves only live in the browser).
+- **Not built yet:** the planned filters above (platform, format, mood…), search, user accounts (saves only live in the browser).
 
 ## Design
 
@@ -176,6 +180,6 @@ Open <http://localhost:3000>. To edit content, run the same commands in `studio/
 ## Roadmap
 
 1. **Content:** replace the draft entries and stand-in photos with real clips and final copy.
-2. **Deep filter:** add multi-select filters, tags, search and sorting.
+2. **Deep filter:** add the planned kinds of tag, search and sorting.
 3. **Accounts:** sign-in for the team, so saved entries follow the user across devices. Collections or boards later.
 4. **Growth:** new entries each week, "trending" hooks, and per-platform guides.

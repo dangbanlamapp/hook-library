@@ -2,7 +2,7 @@
 // categories; they share the grid, tiles, detail sheet and saved state. Content: lib/content.ts (Sanity).
 
 import { hookCategories, transitionCategories } from "./catalogue/categories";
-import type { EntryContent, EntryVideo } from "./catalogue/types";
+import { objectives, type EntryContent, type EntryVideo } from "./catalogue/types";
 
 export type { EntryVideo };
 export const kinds = ["hook", "transition"] as const;
@@ -94,44 +94,81 @@ export function categoryHref(kind: Kind, category: string) {
   return `${collections[kind].path}?category=${encodeURIComponent(category)}`;
 }
 
-// Tag filters: the pills on a detail page open the library filtered by one objective or industry
-// (?objective=educate, ?industry=food-drink). They combine with the category filter.
-export const tagFilters = ["objective", "industry"] as const;
+// Tag filters: every kind of tag an entry can have besides its category, in the order the library shows them. The
+// address holds each picked tag (?objective=educate&objective=sell&effort=easy). An entry must match every kind that
+// has a pick, with any one of the tags picked in it.
+export const tagFilters = ["objective", "industry", "effort", "setup", "camera", "pairs"] as const;
 export type TagFilter = (typeof tagFilters)[number];
-export type ActiveTag = { filter: TagFilter; value: string };
+export type PickedTags = Partial<Record<TagFilter, string[]>>; // tag ids, as in the address
 
-export const tagFilterLabel: Record<TagFilter, string> = { objective: "Goal", industry: "Industry" };
+export const tagFilterLabel: Record<TagFilter, string> = {
+  objective: "Goal", industry: "Industry", effort: "Effort", setup: "Setup", camera: "On camera", pairs: "Pairs with",
+};
 
+export const effortWord = { 1: "Easy", 2: "Medium", 3: "Hard" } as const;
+
+// An entry's tags of one kind, by name. Transitions it pairs with are slugs.
 function tagsOf(e: Entry, filter: TagFilter): readonly string[] {
-  return (filter === "objective" ? e.objectives : e.industries) ?? [];
+  switch (filter) {
+    case "objective": return e.objectives ?? [];
+    case "industry": return e.industries ?? [];
+    case "effort": return e.effort ? [effortWord[e.effort.level]] : [];
+    case "setup": return e.effort?.notes ?? [];
+    case "camera": return e.onCamera ?? [];
+    case "pairs": return e.pairsWith ?? [];
+  }
+}
+
+export type TagOption = { id: string; label: string };
+export type TagGroup = { filter: TagFilter; options: TagOption[] };
+
+// The tags the entries really use, so no filter leads nowhere. A kind nobody uses is left out.
+// `pairNames`: the names of transitions, by slug.
+export function tagGroups(entries: Entry[], pairNames: Record<string, string>): TagGroup[] {
+  const fixed: Partial<Record<TagFilter, readonly string[]>> = { objective: objectives, effort: Object.values(effortWord) };
+  return tagFilters.flatMap((filter) => {
+    const byId = new Map(
+      entries.flatMap((e) => tagsOf(e, filter)).map((t) => [slugify(t), filter === "pairs" ? (pairNames[t] ?? t) : t]),
+    );
+    const order = fixed[filter];
+    const options = [...byId].map(([id, label]) => ({ id, label })).sort((a, b) =>
+      order ? order.indexOf(a.label) - order.indexOf(b.label) : a.label.localeCompare(b.label, "en"));
+    return options.length ? [{ filter, options }] : [];
+  });
 }
 
 export function tagHref(kind: Kind, filter: TagFilter, value: string) {
-  return `${collections[kind].path}?${filter}=${slugify(value)}`;
+  return libraryHref(kind, null, { [filter]: [slugify(value)] });
 }
 
-// The tag in the address, matched back to its name ("food-drink" → "Food & drink"). Unknown values are ignored.
-export function readTag(entries: Entry[], params: { get(name: string): string | null }): ActiveTag | null {
-  for (const filter of tagFilters) {
-    const slug = params.get(filter);
-    if (!slug) continue;
-    for (const e of entries) {
-      const value = tagsOf(e, filter).find((t) => slugify(t) === slug);
-      if (value) return { filter, value };
-    }
+// The tags in the address. Unknown ones are ignored.
+export function readTags(groups: TagGroup[], params: { getAll(name: string): string[] }): PickedTags {
+  const picked: PickedTags = {};
+  for (const { filter, options } of groups) {
+    const asked = params.getAll(filter);
+    const ids = options.map((o) => o.id).filter((id) => asked.includes(id));
+    if (ids.length) picked[filter] = ids;
   }
-  return null;
+  return picked;
 }
 
-export function hasTag(e: Entry, tag: ActiveTag | null) {
-  return !tag || tagsOf(e, tag.filter).includes(tag.value);
+// `except`: a kind of tag to leave out, to count what picking another tag of that kind would show.
+export function hasTags(e: Entry, picked: PickedTags, except?: TagFilter) {
+  return tagFilters.every((f) => {
+    const ids = picked[f];
+    return f === except || !ids?.length || tagsOf(e, f).some((t) => ids.includes(slugify(t)));
+  });
 }
 
-// The library's address for a category and tag, so the filtered view can be shared.
-export function libraryHref(kind: Kind, category: string | null, tag: ActiveTag | null) {
+export function hasTag(e: Entry, filter: TagFilter, id: string) {
+  return hasTags(e, { [filter]: [id] });
+}
+
+// The library's address for a category and tags, so the filtered view can be shared.
+export function libraryHref(kind: Kind, category: string | null, picked: PickedTags) {
   const q = new URLSearchParams();
   if (category) q.set("category", category);
-  if (tag) q.set(tag.filter, slugify(tag.value));
+  for (const f of tagFilters) for (const id of picked[f] ?? []) q.append(f, id);
   const s = q.toString();
   return s ? `${collections[kind].path}?${s}` : collections[kind].path;
 }
