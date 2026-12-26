@@ -138,7 +138,7 @@ Schemas: [`studio/schemaTypes/`](studio/schemaTypes/). The `video` shape below i
 This is a **prototype**.
 
 - **Web app:** Next.js 16 + React 19 + TypeScript, in [`web/`](web/).
-- **CMS:** Sanity Studio, in [`studio/`](studio/). It runs locally only; it is not deployed.
+- **CMS:** Sanity Studio, in [`studio/`](studio/). Deployed at <https://video-hooks.sanity.studio>; run `npm run deploy` in `studio/` to update it.
 - **Content:** 20 hooks and 10 transitions live in Sanity.
   Only *Ask the question* has a real video and final copy. The rest is draft copy with stand-in photographs
   (credited on `/credits`).

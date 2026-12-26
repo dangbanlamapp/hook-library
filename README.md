@@ -52,7 +52,7 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:3333>. To host it online with Sanity instead, run `npm run deploy` in `studio/`.
+Then open <http://localhost:3333>. The hosted Studio is at <https://video-hooks.sanity.studio>; run `npm run deploy` in `studio/` to update it.
 
 Published edits appear on the website on the second or third reload. No redeploy is needed.
 
