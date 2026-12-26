@@ -143,6 +143,7 @@ This is a **prototype**.
   Only *Ask the question* has a real video and final copy. The rest is draft copy with stand-in photographs
   (credited on `/credits`).
 - **Pages:** Hooks library (the front page), Transitions library, Collection (saved entries), entry detail, credits, privacy, terms.
+  An unlisted setup guide for the client is at `/setup-guide` (`web/public/setup-guide.html`); no page links to it.
   The marketing homepage is hidden: its code is kept in `web/components/HomePage.tsx`, but no page shows it.
 - **Not built yet:** the planned filters above (platform, format, mood…), search, user accounts (saves only live in the browser).
 

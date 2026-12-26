@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
       { source: "/library/:slug", destination: "/hooks/:slug", permanent: true },
     ];
   },
+  // The client's guide to installing Hooked and publishing videos. Unlisted: no page links to it.
+  async rewrites() {
+    return [{ source: "/setup-guide", destination: "/setup-guide.html" }];
+  },
 };
 
 export default nextConfig;
