@@ -15,7 +15,7 @@ export default function EntryTags({ entry: e, pairs }: { entry: Entry; pairs: En
         <Row icon="category" label="Category">
           <Link
             className={`${lib.pill} ${s.categoryLink}`}
-            data-category={e.category}
+            data-color={e.categoryColor}
             href={categoryHref(e.kind, e.category)}
             transitionTypes={["sheet-close"]}
           >

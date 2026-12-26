@@ -11,6 +11,9 @@
 # Working files of the add-video skill
 /.add-video/
 
+# Backup from moving the tags to documents, December 2026
+/entries-before-move-tags-*.ndjson
+
 # Starter history of web/ from Create Next App, from before this repo existed
 /web-starter-git-backup/
 

@@ -45,7 +45,8 @@ Start with Claude's "check first" list. Then look at:
 - **The moment:** play the clip. Is this really when the hook lands, or when the transition cuts?
 - **The still:** is it sharp, and does it show the technique at a glance?
 - **The preview:** does it show enough of the clip to understand the technique? Its length follows the moment.
-- **Category and tags:** Claude can only pick from the fixed lists, so the closest one may not fit well.
+- **Category and tags:** Claude can only pick from the categories and tags in the Studio, so the closest one may not fit
+  well. You can add one there, under Categories or Tags.
 - **Spoken words:** compare the quotes with the sound.
 - **Why it works, and the film and edit directions:** edit them until they sound like us.
 
@@ -60,6 +61,7 @@ Press **Publish** in the Studio. The entry appears in the library after two or t
 | To change | Do this |
 |---|---|
 | Any text or tag | Edit it in the Studio. |
+| The name of a category or tag, everywhere | Rename it in the Studio, under Categories or Tags. |
 | The moment, or the video file | Change it in the Studio, then remake the preview and still (below) and publish. |
 | The still | Remake it with another time (below), or upload an image from the clip in the Studio. |
 | The whole draft | Tell Claude what is wrong and ask it to redo the draft. This overwrites your Studio edits. |

@@ -18,8 +18,10 @@ type Filter = string;
 
 // "01 Library · All" (desktop) and "06 Library · Mobile" from design/hooked-design-system.figcraft. One screen per
 // collection (/, /transitions): the collection switch, then the collection's own category filters and grid.
-export default function LibraryScreen({ kind, entries, totals, pairNames }: {
+export default function LibraryScreen({ kind, categories, goals, entries, totals, pairNames }: {
   kind: Kind;
+  categories: string[]; // the collection's categories, in filter order
+  goals: string[]; // every goal, in filter order
   entries: Entry[];
   totals: Record<Kind, number>; // entries in each collection, for the switch
   pairNames: Record<string, string>; // transition names by slug, for the "Pairs with" filter
@@ -27,9 +29,9 @@ export default function LibraryScreen({ kind, entries, totals, pairNames }: {
   const c = collections[kind];
   const params = useSearchParams();
   const initial = params.get("category");
-  const [filter, setFilter] = useState<Filter>(isCategory(kind, initial) ? initial : "All");
+  const [filter, setFilter] = useState<Filter>(isCategory(categories, initial) ? initial : "All");
   // The tags picked in the menus, or by a detail page's pills. They narrow every category.
-  const groups = useMemo(() => tagGroups(entries, pairNames), [entries, pairNames]);
+  const groups = useMemo(() => tagGroups(entries, pairNames, goals), [entries, pairNames, goals]);
   const [tags, setTags] = useState<PickedTags>(() => readTags(groups, params));
   const [shown, setShown] = useState(() => peekPlace(kind)?.shown ?? PAGE_SIZE);
 
@@ -39,7 +41,7 @@ export default function LibraryScreen({ kind, entries, totals, pairNames }: {
   const [seenQuery, setSeenQuery] = useState(query);
   if (query !== seenQuery) {
     setSeenQuery(query);
-    setFilter(isCategory(kind, initial) ? initial : "All");
+    setFilter(isCategory(categories, initial) ? initial : "All");
     setTags(readTags(groups, params));
   }
 
@@ -137,7 +139,7 @@ export default function LibraryScreen({ kind, entries, totals, pairNames }: {
         <div className={s.filterBar}>
           <span className={s.filterLabel} aria-hidden="true">Category</span>
           <div className={s.filters} role="group" aria-label="Filter by category">
-            {["All", ...c.categories].map((f) => (
+            {["All", ...categories].map((f) => (
               <button
                 key={f}
                 type="button"

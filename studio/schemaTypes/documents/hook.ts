@@ -1,7 +1,6 @@
 import { PlayIcon } from "@sanity/icons/Play";
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { entryFields, entryGroups, entryPreview } from "../shared/entry-fields";
-import { hookCategories } from "../shared/options";
 
 export const hook = defineType({
   name: "hook",
@@ -10,7 +9,7 @@ export const hook = defineType({
   icon: PlayIcon,
   groups: entryGroups,
   fields: [
-    ...entryFields({ categories: hookCategories, atTitle: "Lands at" }),
+    ...entryFields({ categoryType: "hookCategory", atTitle: "Lands at" }),
     defineField({
       name: "pairsWith", title: "Pairs with", type: "array", group: "tags",
       description: "Transitions that work well after this hook",

@@ -1,22 +1,29 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { defaultIntro, kinds, type Entry, type Kind } from "./library";
+import { defaultIntro, type Entry, type Kind } from "./library";
 
 // Reads the library from Sanity: published hooks and transitions, newest first. Editors change them in studio/.
 // The project ID and dataset match studio/project.ts; the dataset is public, so no token is needed.
 // Not the CDN address (apicdn), which can lag behind an edit.
 const ENDPOINT = "https://lezfin41.api.sanity.io/v2026-02-01/data/query/production";
 
-const QUERY = `*[_type in ["hook", "transition"] && defined(slug.current)] | order(_createdAt desc) {
-  "kind": _type, "slug": slug.current, name, category, at, why, when, howIntro, steps,
+const inOrder = "order(coalesce(order, 9999), lower(name))";
+
+const QUERY = `{
+"hookCategories": *[_type == "hookCategory"] | ${inOrder}.name,
+"transitionCategories": *[_type == "transitionCategory"] | ${inOrder}.name,
+"goals": *[_type == "goal"] | ${inOrder}.name,
+"entries": *[_type in ["hook", "transition"] && defined(slug.current)] | order(_createdAt desc) {
+  "kind": _type, "slug": slug.current, name, at, why, when, howIntro, steps,
   storyboard[]{ title, from, to, say, onScreen, film, edit, sketch, caption, lands },
-  objectives, industries, effort{ level, notes }, onCamera,
+  "category": category->name, "categoryColor": category->color,
+  "objectives": objectives[]->name, "industries": industries[]->name, "onCamera": onCamera[]->name, effort{ level, notes },
   "pairsWith": pairsWith[]->slug.current,
   "video": video.asset->{ "src": url },
   "preview": preview.asset->{ "src": url },
   "still": still.asset->{ url, "width": metadata.dimensions.width, "height": metadata.dimensions.height },
   "photo": photo.asset->{ url, "width": metadata.dimensions.width, "height": metadata.dimensions.height }
-}`;
+}}`;
 
 // Sanity sends empty fields as null. The pages expect them, and empty lists, to be missing.
 function dropEmpty(value: unknown): unknown {
@@ -42,14 +49,33 @@ function toEntry(raw: unknown): Entry {
 
 // Cached, and refreshed in the background when a page is opened: after publishing, an edit shows on the second or
 // third reload. If Sanity is down, the pages keep the last content they had.
-async function loadLibrary(): Promise<Record<Kind, Entry[]>> {
+type Library = Record<Kind, Entry[]> & { categories: Record<Kind, string[]>; goals: string[] };
+async function loadLibrary(): Promise<Library> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 1, expire: 86400 });
   const res = await fetch(`${ENDPOINT}?query=${encodeURIComponent(QUERY)}&perspective=published`);
   if (!res.ok) throw new Error(`Sanity answered ${res.status}: ${await res.text()}`);
-  const { result } = (await res.json()) as { result: unknown[] };
-  const entries = result.map(toEntry);
-  return Object.fromEntries(kinds.map((k) => [k, entries.filter((e) => e.kind === k)])) as Record<Kind, Entry[]>;
+  const { result } = (await res.json()) as {
+    result: { hookCategories: string[]; transitionCategories: string[]; goals: string[]; entries: unknown[] };
+  };
+  // An entry without a category can't be shown. The Studio doesn't let one be published.
+  const entries = result.entries.map(toEntry).filter((e) => e.category);
+  const of = (kind: Kind) => entries.filter((e) => e.kind === kind);
+  return {
+    hook: of("hook"),
+    transition: of("transition"),
+    categories: { hook: result.hookCategories, transition: result.transitionCategories },
+    goals: result.goals,
+  };
+}
+
+// The categories editors made in Sanity, in filter order, used or not.
+export async function categoriesOf(kind: Kind) {
+  return (await loadLibrary()).categories[kind];
+}
+
+export async function goalNames() {
+  return (await loadLibrary()).goals;
 }
 
 export async function entriesOf(kind: Kind) {

@@ -1,5 +1,4 @@
 import { defineArrayMember, defineField, type FileValue } from "sanity";
-import { industries, objectives, onCamera } from "./options";
 import { checkTimecode } from "./timecode";
 import { checkVideo, maxMegabytes } from "./video";
 
@@ -10,8 +9,8 @@ export const entryGroups = [
   { name: "tags", title: "Tags" },
 ];
 
-// Everything a hook and a transition have in common.
-export function entryFields({ categories, atTitle }: { categories: string[]; atTitle: string }) {
+// Everything a hook and a transition have in common. The category and tags are documents: documents/tags.ts.
+export function entryFields({ categoryType, atTitle }: { categoryType: string; atTitle: string }) {
   return [
     defineField({ name: "name", type: "string", group: "clip", validation: (r) => r.required() }),
     defineField({
@@ -19,8 +18,8 @@ export function entryFields({ categories, atTitle }: { categories: string[]; atT
       options: { source: "name" }, validation: (r) => r.required(),
     }),
     defineField({
-      name: "category", type: "string", group: "clip",
-      options: { list: categories, layout: "radio" }, validation: (r) => r.required(),
+      name: "category", type: "reference", group: "clip", to: [{ type: categoryType }],
+      description: "Add, rename or remove categories under Categories in the first column.", validation: (r) => r.required(),
     }),
     defineField({
       name: "video", type: "file", group: "clip", options: { accept: "video/mp4" },
@@ -73,12 +72,12 @@ export function entryFields({ categories, atTitle }: { categories: string[]; atT
     }),
 
     defineField({
-      name: "objectives", type: "array", group: "tags", of: [defineArrayMember({ type: "string" })],
-      options: { list: objectives }, validation: (r) => r.unique(),
+      name: "objectives", title: "Goals", type: "array", group: "tags", of: [defineArrayMember({ type: "reference", to: [{ type: "goal" }] })],
+      validation: (r) => r.unique(),
     }),
     defineField({
-      name: "industries", type: "array", group: "tags", of: [defineArrayMember({ type: "string" })],
-      options: { list: industries }, validation: (r) => r.unique(),
+      name: "industries", type: "array", group: "tags", of: [defineArrayMember({ type: "reference", to: [{ type: "industry" }] })],
+      validation: (r) => r.unique(),
     }),
     defineField({
       name: "effort", type: "object", group: "tags",
@@ -94,10 +93,10 @@ export function entryFields({ categories, atTitle }: { categories: string[]; atT
       ],
     }),
     defineField({
-      name: "onCamera", title: "On camera", type: "array", group: "tags", of: [defineArrayMember({ type: "string" })],
-      options: { list: onCamera }, validation: (r) => r.unique(),
+      name: "onCamera", title: "On camera", type: "array", group: "tags", of: [defineArrayMember({ type: "reference", to: [{ type: "cameraTag" }] })],
+      validation: (r) => r.unique(),
     }),
   ];
 }
 
-export const entryPreview = { select: { title: "name", subtitle: "category", media: "photo" } };
+export const entryPreview = { select: { title: "name", subtitle: "category.name", media: "photo" } };

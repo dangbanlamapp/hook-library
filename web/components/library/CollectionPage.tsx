@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, ViewTransition, type ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { countsByKind, entriesOf, getEntry, relatedTo } from "@/lib/content";
+import { categoriesOf, countsByKind, entriesOf, getEntry, goalNames, relatedTo } from "@/lib/content";
 import { collections, kinds, type Kind } from "@/lib/library";
 import LibraryScreen from "./LibraryScreen";
 import SavedScreen from "./SavedScreen";
@@ -16,11 +16,15 @@ export function collectionMetadata(kind: Kind): Metadata {
 }
 
 export async function CollectionPage({ kind }: { kind: Kind }) {
-  const [entries, totals, transitions] = await Promise.all([entriesOf(kind), countsByKind(), entriesOf("transition")]);
+  const [entries, totals, transitions, categories, goals] = await Promise.all([
+    entriesOf(kind), countsByKind(), entriesOf("transition"), categoriesOf(kind), goalNames(),
+  ]);
   const pairNames = Object.fromEntries(transitions.map((t) => [t.slug, t.name]));
   return (
     <Backdrop>
-      <LibraryScreen kind={kind} entries={entries} totals={totals} pairNames={pairNames} />
+      <LibraryScreen
+        kind={kind} categories={categories} goals={goals} entries={entries} totals={totals} pairNames={pairNames}
+      />
     </Backdrop>
   );
 }

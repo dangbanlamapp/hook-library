@@ -300,17 +300,11 @@
   font: 500 12px/1 var(--font-text); white-space: nowrap;
   background: var(--soft); color: var(--ink);
 }
-.pill[data-category="Questions"] { background: #e7effc; color: #1b4f9c; }
-.pill[data-category="POV"] { background: #f0e9fb; color: #5a32a3; }
-.pill[data-category="Before / after"] { background: #e4f3e8; color: #1d6a39; }
-.pill[data-category="Hot take"] { background: #fcecdc; color: #94460a; }
-.pill[data-category="Tutorial"] { background: #e0f2f1; color: #0e605f; }
-/* Transitions reuse the same five tints. */
-.pill[data-category="Match cut"] { background: #e7effc; color: #1b4f9c; }
-.pill[data-category="Whip pan"] { background: #f0e9fb; color: #5a32a3; }
-.pill[data-category="Jump cut"] { background: #e4f3e8; color: #1d6a39; }
-.pill[data-category="Mask"] { background: #fcecdc; color: #94460a; }
-.pill[data-category="Speed ramp"] { background: #e0f2f1; color: #0e605f; }
+.pill[data-color="blue"] { background: #e7effc; color: #1b4f9c; }
+.pill[data-color="purple"] { background: #f0e9fb; color: #5a32a3; }
+.pill[data-color="green"] { background: #e4f3e8; color: #1d6a39; }
+.pill[data-color="orange"] { background: #fcecdc; color: #94460a; }
+.pill[data-color="teal"] { background: #e0f2f1; color: #0e605f; }
 
 .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--rec); }
 
