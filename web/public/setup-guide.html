@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add videos to Hooked</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#111,#f2f2f2);--soft:light-dark(#5c5c5c,#b0b0b0);--line:light-dark(#dedede,#383838);--code:light-dark(#f2f2f2,#242424);--rec:#d9251b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Host Grotesk",system-ui,sans-serif;overflow-x:clip}
+header,main{padding-inline:max(16px,calc((100vw - 1080px)/2))}
+header{background:#000;color:#fff;padding-block:28px 48px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:500;margin:0 0 44px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--rec);flex:none}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.05;font-weight:500;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+header p{color:#c9c9c9;margin:0 0 24px;max-width:46ch}
+nav{display:flex;flex-wrap:wrap;gap:10px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #6b6b6b;color:#fff;text-decoration:none}
+nav a:first-child{background:#fff;color:#000;border-color:#fff}
+.reel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.reel svg{display:block;width:100%;border-radius:8px}
+.reel li{color:#fff;font-size:15px;line-height:1.35}.reel svg{margin-bottom:10px}
+main{padding-bottom:72px}
+section{padding-top:60px}
+h2{font-size:34px;line-height:1.1;font-weight:500;letter-spacing:-.015em;margin:0 0 10px}
+h3{font-size:20px;line-height:1.3;font-weight:500;margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+.lead{color:var(--soft);margin-bottom:24px}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);border-top:1px solid var(--line);padding:26px 0 18px}
+.steps>li::before{content:counter(s);font-size:20px;line-height:1.3;font-weight:500;color:var(--soft)}
+.cmd{display:flex;align-items:center;gap:8px;background:var(--code);border-radius:8px;margin:0 0 8px;padding:4px 4px 4px 16px;max-width:760px}
+.cmd code{flex:1;white-space:pre;overflow-x:auto;padding:10px 0}
+code{font:400 15px/1.5 "Spline Sans Mono",ui-monospace,monospace}
+button{flex:none;min-width:76px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:500 15px "Host Grotesk",system-ui,sans-serif;cursor:pointer}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--rec);outline-offset:2px}
+ul{margin:0 0 12px;padding-left:20px}li{margin-bottom:4px}
+main a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+.note{color:var(--soft)}
+dl{margin:0}
+dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:4px 32px;border-top:1px solid var(--line);padding:16px 0}
+dt{font-weight:500}dd{margin:0}
+@media(max-width:640px){.top,dl div{grid-template-columns:minmax(0,1fr)}.logo{margin-bottom:28px}.steps>li{grid-template-columns:30px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <p class="logo"><span class="dot"></span>Hooked</p>
+  <div class="top">
+    <div>
+      <h1>Add videos to Hooked</h1>
+      <p>Set up your computer once. After that, you give Claude a clip, it writes the entry, and you review and publish it.</p>
+      <nav aria-label="Sections"><a href="#setup">Set up</a><a href="#add">Add a video</a><a href="#help">Fix a problem</a></nav>
+    </div>
+    <ol class="reel">
+      <li><svg viewBox="0 0 90 150" aria-hidden="true"><rect width="90" height="150" fill="#3a3a3a"/><circle cx="45" cy="62" r="19" fill="#8c8c8c"/><path d="M8 150c0-38 16-56 37-56s37 18 37 56z" fill="#8c8c8c"/><path d="M38 66l17 10-17 10z" fill="#fff"/></svg>You choose a clip</li>
+      <li><svg viewBox="0 0 90 150" aria-hidden="true"><rect width="90" height="150" fill="#f2f2f2"/><rect x="10" y="12" width="26" height="42" rx="3" fill="#8c8c8c"/><g fill="#111"><rect x="43" y="14" width="36" height="6"/><rect x="43" y="25" width="25" height="4"/></g><g fill="#b5b5b5"><rect x="10" y="66" width="70" height="4"/><rect x="10" y="75" width="64" height="4"/><rect x="10" y="84" width="68" height="4"/><rect x="10" y="93" width="40" height="4"/></g><g fill="#d6d6d6"><rect x="10" y="110" width="20" height="26" rx="2"/><rect x="35" y="110" width="20" height="26" rx="2"/><rect x="60" y="110" width="20" height="26" rx="2"/></g></svg>Claude writes a draft</li>
+      <li><svg viewBox="0 0 90 150" aria-hidden="true"><rect width="90" height="150" fill="#3a3a3a"/><circle cx="45" cy="62" r="19" fill="#8c8c8c"/><path d="M8 150c0-38 16-56 37-56s37 18 37 56z" fill="#8c8c8c"/><rect x="7" y="128" width="50" height="15" rx="7.500" fill="#000"/><circle cx="16" cy="135.500" r="3.500" fill="#d9251b"/><text x="23" y="139" font-size="9.500" fill="#fff" font-family="monospace">0:01.2</text></svg>You publish it</li>
+    </ol>
+  </div>
+</header>
+<main>
+<section id="setup">
+  <h2>Set up your computer once</h2>
+  <p class="lead">You need a Windows computer, a Claude account that includes Claude Code, and the Sanity invitation we email you. Sanity is where the videos and text are stored. Accept the invitation before you start.</p>
+  <ol class="steps">
+    <li><div><h3>Install the free tools</h3><p>Open the Start menu, type <code>cmd</code> and open <strong>Command Prompt</strong>. Paste these lines one at a time, and wait for each to finish.</p>
+      <div class="cmd"><code>winget install Git.Git</code></div>
+      <div class="cmd"><code>winget install OpenJS.NodeJS.LTS</code></div>
+      <div class="cmd"><code>winget install Python.Python.3.12</code></div>
+      <div class="cmd"><code>winget install Gyan.FFmpeg</code></div></div></li>
+    <li><div><h3>Install speech-to-text</h3><p>Close Command Prompt and open it again, so it finds the new tools. Then paste:</p>
+      <div class="cmd"><code>python -m pip install openai-whisper</code></div></div></li>
+    <li><div><h3>Download Hooked</h3><p>These lines put the <a href="https://github.com/dangbanlamapp/hook-library">Hooked project</a> in a <code>hook-library</code> folder inside your user folder.</p>
+      <div class="cmd"><code>cd %USERPROFILE%</code></div>
+      <div class="cmd"><code>git clone https://github.com/dangbanlamapp/hook-library.git</code></div>
+      <div class="cmd"><code>cd hook-library</code></div></div></li>
+    <li><div><h3>Install the Studio</h3><p>The Studio is where you review and publish entries.</p>
+      <div class="cmd"><code>npm --prefix studio install</code></div></div></li>
+    <li><div><h3>Sign in to Sanity</h3><p>Use the account that accepted the invitation.</p>
+      <div class="cmd"><code>cd studio</code></div>
+      <div class="cmd"><code>npx sanity login</code></div></div></li>
+    <li><div><h3>Install the Claude desktop app</h3><p>Download it from <a href="https://claude.com/download">claude.com/download</a> and sign in.</p></div></li>
+  </ol>
+</section>
+<section id="add">
+  <h2>Add a video</h2>
+  <p class="lead">Follow these steps for every clip.</p>
+  <ol class="steps">
+    <li><div><h3>Open the project in Claude</h3><p>In the desktop app, open the <strong>Code</strong> tab and choose the <code>hook-library</code> folder.</p></div></li>
+    <li><div><h3>Choose a clip</h3><p>It should be vertical, about 5 to 15 seconds long, and show one hook (a way to start a video) or one transition (a way to move between shots).</p><p><strong>Only use clips you have permission to use, and nothing confidential.</strong> Anyone with an uploaded file’s direct link can open it, even before you publish.</p></div></li>
+    <li><div><h3>Give Claude the clip</h3><p>In File Explorer, right-click the video and choose <strong>Copy as path</strong>. In Claude, type <code>/add-video</code>, a space, then paste the path. You can add a note at the end. For example:</p>
+      <div class="cmd"><code>/add-video "C:\Users\you\Videos\clip.mp4" transition, for beauty brands</code></div>
+      <p class="note">Claude may ask permission to run some steps. Your first video takes longer, because it downloads a 1.6 GB speech model.</p></div></li>
+    <li><div><h3>Start the Studio</h3><p>When Claude says the draft is ready, open a new Command Prompt and paste these lines. Keep the window open while you work.</p>
+      <div class="cmd"><code>cd %USERPROFILE%\hook-library</code></div>
+      <div class="cmd"><code>npm --prefix studio run dev</code></div></div></li>
+    <li><div><h3>Review the draft</h3><p>Open the link Claude gave you and sign in with the same Sanity account. Start with Claude’s “check first” list, then check:</p>
+      <ul><li><strong>The moment:</strong> is this when the hook lands or the transition cuts?</li><li><strong>The still image:</strong> is it sharp and clear?</li><li><strong>The text and tags:</strong> are they correct, and do quotes match the sound?</li></ul><p>Edit anything you like.</p></div></li>
+    <li><div><h3>Press Publish</h3><p>Open the <a href="/">Hooked library</a> and reload it two or three times. Your entry will appear.</p><p class="note">When you’re finished, close the Command Prompt window to stop the Studio.</p></div></li>
+  </ol>
+</section>
+<section id="help">
+  <h2>Fix a problem</h2>
+  <p class="lead">For anything not listed here, copy the error message into Claude and ask for help, or send it to us.</p>
+  <dl>
+    <div><dt>A message says “is not recognized”</dt><dd>Close Command Prompt, reopen it and try again. If it still fails, restart the computer.</dd></div>
+    <div><dt>Claude doesn’t know /add-video</dt><dd>Check that you opened the <code>hook-library</code> folder itself, not a folder inside it.</dd></div>
+    <div><dt>Claude can’t find ffmpeg or Python</dt><dd>Quit the Claude app completely, then reopen it.</dd></div>
+    <div><dt>The Studio link doesn’t open</dt><dd>The Studio must be running. Repeat the “Start the Studio” step.</dd></div>
+    <div><dt>You can’t save or publish</dt><dd>Check that you’re signed in with the invited account. If you are, ask us to check your access.</dd></div>
+  </dl>
+</section>
+</main>
+<script>
+{
+  for (const box of document.querySelectorAll('.cmd')) {
+    const code = box.querySelector('code'), b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Copy';
+    b.setAttribute('aria-label', 'Copy: ' + code.textContent);
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'Copied'; }
+      catch { getSelection().selectAllChildren(code); b.textContent = 'Selected'; }
+      setTimeout(() => b.textContent = 'Copy', 1800);
+    });
+    box.append(b);
+  }
+}
+</script>
+</body>
+</html>
