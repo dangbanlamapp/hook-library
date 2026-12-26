@@ -108,3 +108,9 @@
   html:has([data-library-topbar]) { overflow-y: scroll; }
   html:has([data-library-topbar][data-on-entry]) { overflow-y: hidden; }
   [data-library-topbar][data-on-entry] { padding-right: var(--sbw, 0px); }
+
+/* Shown only while the site shows drafts outside the Studio (components/DraftPreview.tsx). */
+.exit-preview {
+  position: fixed; right: 16px; bottom: 16px; z-index: 100; padding: 10px 14px; border-radius: 8px;
+  background: #0a0a0a; color: #fff; font-size: 14px; text-decoration: none;
+}

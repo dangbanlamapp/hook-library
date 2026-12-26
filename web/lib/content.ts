@@ -1,5 +1,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import { draftMode } from "next/headers";
+import { draftClient } from "./drafts";
 import { defaultIntro, type Entry, type Kind } from "./library";
 
 // Reads the library from Sanity: published hooks and transitions, newest first. Editors change them in studio/.
@@ -42,6 +44,7 @@ function toEntry(raw: unknown): Entry {
   const e = dropEmpty(raw) as Entry;
   return {
     ...e,
+    at: e.at ?? "0:00.0", // only a draft can be without a time
     howIntro: e.howIntro ?? defaultIntro(e.steps ?? []),
     effort: e.effort?.level ? { level: e.effort.level, notes: e.effort.notes ?? [] } : undefined,
   };
@@ -50,14 +53,21 @@ function toEntry(raw: unknown): Entry {
 // Cached, and refreshed in the background when a page is opened: after publishing, an edit shows on the second or
 // third reload. If Sanity is down, the pages keep the last content they had.
 type Library = Record<Kind, Entry[]> & { categories: Record<Kind, string[]>; goals: string[] };
+type Result = { hookCategories: string[]; transitionCategories: string[]; goals: string[]; entries: unknown[] };
+
+async function fetchPublished(): Promise<Result> {
+  const res = await fetch(`${ENDPOINT}?query=${encodeURIComponent(QUERY)}&perspective=published`);
+  if (!res.ok) throw new Error(`Sanity answered ${res.status}: ${await res.text()}`);
+  return ((await res.json()) as { result: Result }).result;
+}
+
+// In draft mode (the Studio's Preview tool) Next runs this again on every request and keeps nothing in the cache, so
+// drafts never reach other visitors.
 async function loadLibrary(): Promise<Library> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 1, expire: 86400 });
-  const res = await fetch(`${ENDPOINT}?query=${encodeURIComponent(QUERY)}&perspective=published`);
-  if (!res.ok) throw new Error(`Sanity answered ${res.status}: ${await res.text()}`);
-  const { result } = (await res.json()) as {
-    result: { hookCategories: string[]; transitionCategories: string[]; goals: string[]; entries: unknown[] };
-  };
+  const { isEnabled } = await draftMode();
+  const result = isEnabled ? await draftClient.fetch<Result>(QUERY) : await fetchPublished();
   // An entry without a category can't be shown. The Studio doesn't let one be published.
   const entries = result.entries.map(toEntry).filter((e) => e.category);
   const of = (kind: Kind) => entries.filter((e) => e.kind === kind);
