@@ -94,6 +94,16 @@ add, rename or delete them there, no code needed. Entries refer to them, so a ne
 won't delete one that an entry still uses. Setup tags are typed freely on each entry (*Effort → Notes*). The three effort
 levels and the kinds of tag themselves are fixed in code. Schemas: `studio/schemaTypes/documents/tags.ts`.
 
+**Preview, with click-to-edit:** the Studio's *Preview* tool shows the real site beside the fields, drafts included. Click a
+name, *Why it works*, *When to use it*, a step or a storyboard text to open its field; the page follows as you type. A Studio
+run locally previews the site at `localhost:3000`; the hosted Studio previews the site on Vercel. Code: `web/lib/drafts.ts` and
+`studio/preview.ts`. It needs, once per place:
+- **The site:** a Sanity token with Viewer rights, as `SANITY_API_READ_TOKEN`. Locally in `web/.env.local`; online in the
+  Vercel project's environment variables (Production), then redeploy. Never commit it.
+- **The hosted Studio:** the site on Vercel asks for a login, which would block the preview. Save Vercel's *Protection Bypass
+  for Automation* secret in the Studio's *Preview access* tool. Everyone who can sign in to the Studio can then open the site
+  in the preview.
+
 **From a video, with AI:** in Claude Code, run `/add-video <file>` ([`.claude/skills/add-video/`](.claude/skills/add-video/)).
 It watches the clip, fills in every field, makes the tile's still and hover preview, and saves a draft for an editor to review.
 It never publishes. Guide for the team: [`ADD-A-VIDEO.md`](ADD-A-VIDEO.md). Its Sanity half is [`studio/scripts/add-video.ts`](studio/scripts/add-video.ts).
@@ -170,6 +180,7 @@ screen mock-ups), [`homepage/`](homepage/) (static homepage build).
 | `web/` | The Next.js app (library, detail pages, hidden homepage) |
 | `web/lib/content.ts` | Loads hooks and transitions from Sanity |
 | `web/lib/catalogue/` | Entry types |
+| `web/lib/drafts.ts` | Loads drafts for the Studio's Preview tool |
 | `studio/` | The Sanity Studio: where editors change the content |
 | `web/components/library/` | Grid, tiles, filters, player, detail page, save toggle |
 | `art-direction/` | Art direction document, palette, final visual sheet |

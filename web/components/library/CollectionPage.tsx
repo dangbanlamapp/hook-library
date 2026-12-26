@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, ViewTransition, type ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { stegaClean } from "next-sanity";
 import { categoriesOf, countsByKind, entriesOf, getEntry, goalNames, relatedTo } from "@/lib/content";
 import { collections, kinds, type Kind } from "@/lib/library";
 import LibraryScreen from "./LibraryScreen";
@@ -59,7 +60,7 @@ export async function entryParams(kind: Kind) {
 }
 
 export async function entryMetadata(kind: Kind, slug: string): Promise<Metadata> {
-  const e = await getEntry(kind, slug);
+  const e = stegaClean(await getEntry(kind, slug)); // no hidden preview links in the tab title
   if (!e) return {};
   const c = collections[kind];
   return {

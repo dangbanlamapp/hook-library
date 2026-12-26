@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { draftMode } from "next/headers";
+import { Suspense } from "react";
 import { Host_Grotesk, Spline_Sans_Mono } from "next/font/google";
 
 // The design system's stylesheets, in the order the static build loaded them.
@@ -15,6 +17,7 @@ import "./styles/moment-iris-opens.css";
 import "./globals.css";
 import "./styles/transitions.css";
 
+import DraftPreview from "@/components/DraftPreviewLoader";
 import SiteScripts from "@/components/SiteScripts";
 
 const hostGrotesk = Host_Grotesk({
@@ -57,7 +60,8 @@ const scrollbarScript =
   "d.style.cssText='position:absolute;top:-99px;width:50px;height:50px;overflow:scroll';r.append(d);" +
   "r.style.setProperty('--sbw',d.offsetWidth-d.clientWidth+'px');d.remove()};m();addEventListener('resize',m)})()";
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { isEnabled: showsDrafts } = await draftMode();
   return (
     // The boot script and backgrounds.js set classes and data-* on <html> before React hydrates.
     <html
@@ -79,6 +83,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {children}
         <SiteScripts />
+        {showsDrafts && <Suspense><DraftPreview /></Suspense>}
       </body>
     </html>
   );
