@@ -2,7 +2,7 @@ import { defineDocuments, defineLocations, presentationTool } from "sanity/prese
 
 // The Preview tool: the real site beside the fields. Its half is web/lib/drafts.ts. A Studio run locally shows the site
 // running on the same computer; the hosted Studio shows the site online.
-const site = process.env.NODE_ENV === "development" ? "http://localhost:3000" : "https://hook-library-dbla.vercel.app";
+const site = process.env.NODE_ENV === "development" ? "http://localhost:3000" : "https://www.hooks.dangbanlamapp.com";
 
 // The page of an entry, and the library it appears in.
 const pagesOf = (folder: string, library: { title: string; href: string }) =>
