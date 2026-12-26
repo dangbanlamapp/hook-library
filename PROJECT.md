@@ -98,7 +98,7 @@ levels and the kinds of tag themselves are fixed in code. Schemas: `studio/schem
 name, *Why it works*, *When to use it*, a step or a storyboard text to open its field; the page follows as you type. A Studio
 run locally previews the site at `localhost:3000`; the hosted Studio previews <https://www.hooks.dangbanlamapp.com>. Code:
 `web/lib/drafts.ts` and `studio/preview.ts`. The site needs a Sanity token with Viewer rights, as `SANITY_API_READ_TOKEN`:
-locally in `web/.env.local`; online in the Vercel project's environment variables (Production), then redeploy. Never commit it.
+locally in `web/.env.local`; online in the web host's environment variables, then redeploy (see `README.md`). Never commit it.
 
 **From a video, with AI:** in Claude Code, run `/add-video <file>` ([`.claude/skills/add-video/`](.claude/skills/add-video/)).
 It watches the clip, fills in every field, makes the tile's still and hover preview, and saves a draft for an editor to review.

@@ -3,7 +3,7 @@ import { createClient } from "next-sanity";
 
 // Unpublished edits, for the Studio's Preview tool (studio/sanity.config.ts). Only draft mode uses this; everyone else
 // gets the published entries (lib/content.ts). Drafts are private, so it needs a Viewer token: in web/.env.local on this
-// computer, in the Vercel project's settings online. The token stays on the server.
+// computer, in the web host's settings online. The token stays on the server.
 export const draftToken = process.env.SANITY_API_READ_TOKEN;
 
 // The text an editor can click in the preview. Sanity hides a link to the field inside each of these strings, so
