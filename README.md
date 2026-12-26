@@ -22,12 +22,16 @@ Create a **Web Service** (not a Static Site) from this GitHub repo:
 | Build command | `npm run build` |
 | Run command | `npm start` |
 | HTTP port | `8080` |
-| Node.js | 20.9 or newer |
-| Environment variables | None needed |
+| Node.js | 22.21 or newer |
+| Environment variables | `SANITY_API_READ_TOKEN`, encrypted, for the Studio's Preview tool only |
 
 `npm start` reads the port from the `PORT` variable, which App Platform sets.
 
-The app reads published content from Sanity, so no database or token is needed. The build also reads from Sanity.
+The app reads published content from Sanity, so visitors need no database or token. The build also reads from Sanity.
+
+`SANITY_API_READ_TOKEN` is a Sanity token with Viewer rights. Without it the site works, but the Studio's Preview tool does
+not. After adding it, redeploy. The Preview tool opens the address set in [`studio/preview.ts`](studio/preview.ts); if the
+site moves, change it there and deploy the Studio again.
 
 ### Before you share the link
 
