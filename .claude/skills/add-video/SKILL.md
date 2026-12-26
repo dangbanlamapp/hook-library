@@ -36,11 +36,18 @@ If the video isn't vertical, or is much longer than one hook or transition, say 
 
 ## 2. Write DIR/draft.json
 
-Read `studio/schemaTypes/shared/options.ts` for the allowed categories and tags. Then read the published entries, for
+Get the allowed categories and tags (`goal` fills `objectives`, `industry` fills `industries`, `cameraTag` fills
+`onCamera`). In draft.json, write their names exactly:
+
+```bash
+curl -sG "https://lezfin41.api.sanity.io/v2026-02-01/data/query/production" --data-urlencode 'query=*[_type in ["hookCategory","transitionCategory","goal","industry","cameraTag"]]|order(_type,coalesce(order,9999),name){_type,name}'
+```
+
+Then read the published entries, for
 their voice, to avoid a duplicate name, and to choose `pairsWith`:
 
 ```bash
-curl -sG "https://lezfin41.api.sanity.io/v2026-02-01/data/query/production" --data-urlencode 'query=*[_type in ["hook","transition"]]{_type,name,"slug":slug.current,category,at,why,when}'
+curl -sG "https://lezfin41.api.sanity.io/v2026-02-01/data/query/production" --data-urlencode 'query=*[_type in ["hook","transition"]]{_type,name,"slug":slug.current,"category":category->name,at,why,when}'
 ```
 
 ```json

@@ -52,7 +52,7 @@ export default function EntryTile({ entry: hook, onUnsave }: {
             <span className={s.visuallyHidden}>{c.atLabel} </span>
             {hook.at}
           </span>
-          <CategoryPill category={hook.category} />
+          <CategoryPill category={hook.category} color={hook.categoryColor} />
         </div>
       </div>
     </article>

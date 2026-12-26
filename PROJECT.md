@@ -65,8 +65,8 @@ URL (`?category=…&objective=…&industry=…`), so a filtered view can be shar
 The menus list only the tags that published entries use, so a new tag appears by itself, and a collection without
 tags shows only its categories. Code: `web/lib/library.ts` and `web/components/library/TagFilters.tsx`.
 
-- Hook categories: Questions, POV, Before / after, Hot take, Tutorial
-- Transition categories: Match cut, Whip pan, Jump cut, Mask, Speed ramp
+- Hook categories at the start: Questions, POV, Before / after, Hot take, Tutorial
+- Transition categories at the start: Match cut, Whip pan, Jump cut, Mask, Speed ramp
 
 **Planned (deep filter):** more kinds of tag, such as:
 - Platform (TikTok, Reels, Shorts)
@@ -89,8 +89,10 @@ straight to Sanity, which serves each file as it was uploaded: an MP4 (H.264) of
 numerous, move them to a video service such as Mux. The Sanity project is `video-hooks` (`lezfin41`), with a public
 dataset: anyone with the project ID can read published entries.
 
-Categories and tags are fixed lists. A new category goes in both `studio/schemaTypes/shared/options.ts` and
-`web/lib/catalogue/categories.ts`.
+**Categories and tags** (goals, industries, on camera) are documents in the Studio, listed under *Categories* and *Tags*:
+add, rename or delete them there, no code needed. Entries refer to them, so a new name shows on every entry, and Sanity
+won't delete one that an entry still uses. Setup tags are typed freely on each entry (*Effort → Notes*). The three effort
+levels and the kinds of tag themselves are fixed in code. Schemas: `studio/schemaTypes/documents/tags.ts`.
 
 **From a video, with AI:** in Claude Code, run `/add-video <file>` ([`.claude/skills/add-video/`](.claude/skills/add-video/)).
 It watches the clip, fills in every field, makes the tile's still and hover preview, and saves a draft for an editor to review.
@@ -166,7 +168,7 @@ screen mock-ups), [`homepage/`](homepage/) (static homepage build).
 |---|---|
 | `web/` | The Next.js app (library, detail pages, hidden homepage) |
 | `web/lib/content.ts` | Loads hooks and transitions from Sanity |
-| `web/lib/catalogue/` | Entry types and category lists |
+| `web/lib/catalogue/` | Entry types |
 | `studio/` | The Sanity Studio: where editors change the content |
 | `web/components/library/` | Grid, tiles, filters, player, detail page, save toggle |
 | `art-direction/` | Art direction document, palette, final visual sheet |

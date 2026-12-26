@@ -1,8 +1,7 @@
 // The library's two collections, hooks and transitions. Each has its own address, switch segment and
-// categories; they share the grid, tiles, detail sheet and saved state. Content: lib/content.ts (Sanity).
+// categories (from Sanity); they share the grid, tiles, detail sheet and saved state. Content: lib/content.ts (Sanity).
 
-import { hookCategories, transitionCategories } from "./catalogue/categories";
-import { objectives, type EntryContent, type EntryPhoto, type EntryVideo } from "./catalogue/types";
+import type { EntryContent, EntryPhoto, EntryVideo } from "./catalogue/types";
 
 export type { EntryPhoto, EntryVideo };
 export const kinds = ["hook", "transition"] as const;
@@ -23,7 +22,6 @@ export type Collection = {
   label: string; // "Hooks": nav item and back link
   singular: string; // "hook"
   plural: string; // "hooks"
-  categories: readonly string[];
   atLabel: string; // "Lands at": read before the time
   blurb: string; // "The first 3 seconds": the line under the name in the collection switch
   metaDescription: string;
@@ -37,7 +35,6 @@ export const collections: Record<Kind, Collection> = {
     label: "Hooks",
     singular: "hook",
     plural: "hooks",
-    categories: hookCategories,
     atLabel: "Lands at",
     blurb: "The first 3 seconds",
     metaDescription:
@@ -50,7 +47,6 @@ export const collections: Record<Kind, Collection> = {
     label: "Transitions",
     singular: "transition",
     plural: "transitions",
-    categories: transitionCategories,
     atLabel: "Cuts at",
     blurb: "Between the shots",
     metaDescription:
@@ -58,8 +54,9 @@ export const collections: Record<Kind, Collection> = {
   },
 };
 
+// Keeps the letters of every alphabet: editors name the tags.
 function slugify(name: string) {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return name.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
 export function defaultIntro(steps: string[]) {
@@ -86,8 +83,8 @@ export function savedHref(kind: Kind | null) {
   return kind ? `${savedPath}?kind=${kind}` : savedPath;
 }
 
-export function isCategory(kind: Kind, v: string | null | undefined): v is string {
-  return !!v && collections[kind].categories.includes(v);
+export function isCategory(categories: string[], v: string | null | undefined): v is string {
+  return !!v && categories.includes(v);
 }
 
 export function categoryHref(kind: Kind, category: string) {
@@ -123,9 +120,9 @@ export type TagOption = { id: string; label: string };
 export type TagGroup = { filter: TagFilter; options: TagOption[] };
 
 // The tags the entries really use, so no filter leads nowhere. A kind nobody uses is left out.
-// `pairNames`: the names of transitions, by slug.
-export function tagGroups(entries: Entry[], pairNames: Record<string, string>): TagGroup[] {
-  const fixed: Partial<Record<TagFilter, readonly string[]>> = { objective: objectives, effort: Object.values(effortWord) };
+// `pairNames`: the names of transitions, by slug. `goals`: every goal, in filter order.
+export function tagGroups(entries: Entry[], pairNames: Record<string, string>, goals: string[]): TagGroup[] {
+  const fixed: Partial<Record<TagFilter, readonly string[]>> = { objective: goals, effort: Object.values(effortWord) };
   return tagFilters.flatMap((filter) => {
     const byId = new Map(
       entries.flatMap((e) => tagsOf(e, filter)).map((t) => [slugify(t), filter === "pairs" ? (pairNames[t] ?? t) : t]),

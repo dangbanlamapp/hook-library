@@ -5,10 +5,6 @@
 // tile shows a still and plays the opening on hover (components/library/PreviewLoop.tsx).
 export type EntryVideo = { src: string };
 
-// What a video is for. A fixed set so it can become a library filter; keep it to these five.
-export const objectives = ["Educate", "Entertain", "Inspire", "Build trust", "Sell"] as const;
-export type Objective = (typeof objectives)[number];
-
 // One shot of the storyboard ("How to make it"). `sketch` picks the line drawing; `lands` marks the shot where the
 // hook lands, which gets the moment dot. A storyboard holds the film and edit directions itself, shot by shot, so an
 // entry with one has no separate `steps` list.
@@ -30,6 +26,7 @@ export type EntryPhoto = { url: string; width: number; height: number };
 export type EntryContent = {
   name: string;
   category: string;
+  categoryColor?: string; // the tint of the category's label, picked in Sanity; grey without one
   at: string; // m:ss.t: when a hook lands, or when a transition cuts
   photo?: EntryPhoto; // stand-in photograph, shown while the entry has no video
   video?: EntryVideo; // the entry's own clip; when set it replaces the photo on the tile and the detail page
@@ -39,7 +36,7 @@ export type EntryContent = {
   when: string;
   howIntro?: string;
   // Optional detail fields. A section only shows when its field is set.
-  objectives?: Objective[]; // "Goal" under "Tags"
+  objectives?: string[]; // "Goal" under "Tags"
   industries?: string[]; // under "Tags": industries with a real example, most relevant first
   effort?: { level: 1 | 2 | 3; notes: string[] }; // 1 easy, 2 medium, 3 hard: overall effort to get it right
   onCamera?: string[]; // "Face", "Voice over hands", "Text only"

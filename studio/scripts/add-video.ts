@@ -12,7 +12,6 @@ import { createReadStream, existsSync, mkdtempSync, readFileSync, rmSync, statSy
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { getCliClient } from "sanity/cli";
-import { hookCategories, industries, objectives, onCamera, transitionCategories } from "../schemaTypes/shared/options";
 import { checkTimecode } from "../schemaTypes/shared/timecode";
 import { maxMegabytes } from "../schemaTypes/shared/video";
 
@@ -26,6 +25,16 @@ const AFTER_MOMENT = 1;
 const sketches = ["face", "face-caption", "hands", "waist"];
 const known = ["kind", "name", "category", "at", "still", "why", "when", "howIntro", "storyboard", "objectives", "industries", "effort", "onCamera", "pairsWith"];
 
+// The categories and tags in Sanity, as name → document ID, by document type.
+type Tags = Record<string, Map<string, string>>;
+const tagFields = { objectives: "goal", industries: "industry", onCamera: "cameraTag" } as const;
+const tagTypes = ["hookCategory", "transitionCategory", ...Object.values(tagFields)];
+async function loadTags(): Promise<Tags> {
+  const found = await client.fetch<{ _id: string; _type: string; name: string }[]>(
+    '*[_type in $types && defined(name) && !(_id in path("drafts.**"))] | order(coalesce(order, 9999), name){ _id, _type, name }', { types: tagTypes });
+  return Object.fromEntries(tagTypes.map((t) => [t, new Map(found.filter((d) => d._type === t).map((d) => [d.name, d._id]))]));
+}
+
 const seconds = (t: string) => Number(t.split(":")[0]) * 60 + Number(t.split(":")[1]);
 const isText = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 const slugify = (name: string) => name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -34,28 +43,26 @@ function videoLength(file: string) {
   return Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" }));
 }
 
-function problemsIn(d: Draft, length: number) {
+function problemsIn(d: Draft, length: number, tags: Tags) {
   const problems: string[] = [];
   const time = (value: unknown, where: string) => {
     if (!isText(value) || checkTimecode(value) !== true) problems.push(`${where}: write the time as m:ss.t`);
     else if (seconds(value) > length + 0.05) problems.push(`${where}: ${value} is after the end of the video`);
     else return seconds(value);
   };
-  const fromList = (value: unknown, list: string[], where: string) => {
+  const fromList = (value: unknown, list: Map<string, string>, where: string) => {
     if (value === undefined) return;
     if (!Array.isArray(value)) return void problems.push(`${where}: must be a list`);
-    for (const v of value) if (!list.includes(v)) problems.push(`${where}: "${v}" is not one of ${list.join(", ")}`);
+    for (const v of value) if (!list.has(v)) problems.push(`${where}: "${v}" is not one of ${[...list.keys()].join(", ")}`);
     if (new Set(value).size !== value.length) problems.push(`${where}: has the same tag twice`);
   };
 
   if (d.kind !== "hook" && d.kind !== "transition") problems.push('kind: must be "hook" or "transition"');
   for (const key of Object.keys(d)) if (!known.includes(key)) problems.push(`${key}: the CMS has no such field`);
   for (const key of ["name", "why", "when"]) if (!isText(d[key])) problems.push(`${key}: is empty`);
-  const categories = d.kind === "transition" ? transitionCategories : hookCategories;
-  if (!categories.includes(d.category as string)) problems.push(`category: must be one of ${categories.join(", ")}`);
-  fromList(d.objectives, objectives, "objectives");
-  fromList(d.industries, industries, "industries");
-  fromList(d.onCamera, onCamera, "onCamera");
+  const categories = tags[d.kind === "transition" ? "transitionCategory" : "hookCategory"];
+  if (!categories.has(d.category as string)) problems.push(`category: must be one of ${[...categories.keys()].join(", ")}`);
+  for (const [field, type] of Object.entries(tagFields)) fromList(d[field], tags[type], field);
   if (d.pairsWith && d.kind !== "hook") problems.push("pairsWith: only hooks have it");
   const effort = d.effort as { level?: number; notes?: unknown[] } | undefined;
   if (effort && (![1, 2, 3].includes(effort.level as number) || !(effort.notes ?? []).every(isText)))
@@ -82,9 +89,9 @@ function problemsIn(d: Draft, length: number) {
   return problems;
 }
 
-function readDraft(dir: string) {
+function readDraft(dir: string, tags: Tags) {
   const draft = JSON.parse(readFileSync(join(dir, "draft.json"), "utf8")) as Draft;
-  const problems = problemsIn(draft, videoLength(join(dir, "upload.mp4")));
+  const problems = problemsIn(draft, videoLength(join(dir, "upload.mp4")), tags);
   if (problems.length) throw new Error(`draft.json needs fixing:\n- ${problems.join("\n- ")}`);
   return draft;
 }
@@ -112,7 +119,10 @@ async function upload(type: "file" | "image", file: string, filename: string) {
 }
 
 async function create(dir: string, dryRun: boolean, replace: boolean) {
-  const { kind, pairsWith, storyboard, still: stillTime, ...fields } = readDraft(dir);
+  const tags = await loadTags();
+  const { kind, pairsWith, storyboard, still: stillTime, category, ...fields } = readDraft(dir, tags);
+  const refs = Object.entries(tagFields).filter(([field]) => fields[field]).map(([field, type]) => [
+    field, (fields[field] as string[]).map((name) => ({ _type: "reference", _ref: tags[type].get(name), _key: randomUUID().slice(0, 12) }))]);
   const video = join(dir, "upload.mp4");
   if (statSync(video).size > maxMegabytes * 1_000_000) throw new Error(`The video is over ${maxMegabytes} MB`);
 
@@ -136,7 +146,9 @@ async function create(dir: string, dryRun: boolean, replace: boolean) {
   const still = join(dir, "still.jpg");
   makeStill(video, stillTime ?? fields.at, still);
   const document = {
-    ...fields, _id: `drafts.${id}`, _type: kind, slug: { _type: "slug", current: slug },
+    ...fields, ...Object.fromEntries(refs), _id: `drafts.${id}`, _type: kind,
+    category: { _type: "reference", _ref: tags[`${kind}Category`].get(category as string) },
+    slug: { _type: "slug", current: slug },
     storyboard: storyboard?.map((shot) => ({ ...shot, _type: "shot", _key: randomUUID().slice(0, 12) })),
     ...(pairs.length && { pairsWith: pairs.map((p) => ({ _type: "reference", _ref: p._id, _key: p.slug })) }),
   };
@@ -205,7 +217,7 @@ async function main() {
   if (stillTime !== undefined && (!stillTime || checkTimecode(stillTime) !== true)) throw new Error("--still: write the time as m:ss.t, for example --still=0:05.5");
   if (!target) throw new Error("Usage: npm run add-video -- check|create DIR, or preview hook/SLUG");
   if (command === "check") {
-    readDraft(resolve(target));
+    readDraft(resolve(target), await loadTags());
     console.log("draft.json is ready.");
   } else if (command === "create") await create(resolve(target), dryRun, flags.includes("--replace"));
   else if (command === "preview") await remakePreview(target, dryRun, stillTime);
